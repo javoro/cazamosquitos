@@ -199,8 +199,8 @@
       "fondo": {
         "role": "neutral",
         "displayName": "Lino",
-        "canonical": "#f2f5f1",
-        "purpose": "Fondo de documentos (light-dark(#f2f5f1, #0c1412)).",
+        "canonical": "#efeee8",
+        "purpose": "Fondo de documentos (light-dark(#efeee8, #0c1412)).",
         "tonalRamp": [
           "#242a23",
           "#3d4d37",
@@ -215,8 +215,8 @@
       "panel": {
         "role": "neutral",
         "displayName": "Panel",
-        "canonical": "#e7eee8",
-        "purpose": "Paneles y código en documentos (light-dark(#e7eee8, #121d1a)).",
+        "canonical": "#e5e3db",
+        "purpose": "Paneles y código en documentos (light-dark(#e5e3db, #121d1a)).",
         "tonalRamp": [
           "#232a24",
           "#374e3a",
@@ -231,8 +231,8 @@
       "linea": {
         "role": "neutral",
         "displayName": "Línea",
-        "canonical": "#c9d6cd",
-        "purpose": "Bordes en documentos (light-dark(#c9d6cd, #263632)).",
+        "canonical": "#cfccc1",
+        "purpose": "Bordes en documentos (light-dark(#cfccc1, #263632)).",
         "tonalRamp": [
           "#232925",
           "#394b3f",
@@ -247,8 +247,8 @@
       "linea-2": {
         "role": "neutral",
         "displayName": "Línea 2",
-        "canonical": "#9fb4a8",
-        "purpose": "Bordes fuertes y scrollbar en documentos (light-dark(#9fb4a8, #3a524b)).",
+        "canonical": "#a7a397",
+        "purpose": "Bordes fuertes y scrollbar en documentos (light-dark(#a7a397, #3a524b)).",
         "tonalRamp": [
           "#242926",
           "#3a4a41",
@@ -531,12 +531,12 @@
       "refersTo": "doc-panel",
       "description": "Bloque de lectura en lino; elegido con verde.",
       "html": "<div class=\"ds-panel ds-pick\"><h3>Nivel recomendado</h3><p>US$510 con cámara fija y láser clase 1–2.</p><span class=\"ds-tag\">Elegido</span></div>",
-      "css": ":host{--panel:#e7eee8;--linea:#c9d6cd;--tinta:#13201c;--verde:#22614b;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif} .ds-panel{background:var(--panel);color:var(--tinta);border:1px solid var(--linea);border-radius:12px;padding:18px;font:17px/1.6 var(--ui)}.ds-pick{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.ds-panel h3{font:700 18px/1.3 var(--ui);margin:0 0 6px}.ds-panel p{font-size:15.5px;margin:0 0 8px}.ds-tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--verde)}"
+      "css": ":host{--panel:#e5e3db;--linea:#cfccc1;--tinta:#13201c;--verde:#22614b;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif} .ds-panel{background:var(--panel);color:var(--tinta);border:1px solid var(--linea);border-radius:12px;padding:18px;font:17px/1.6 var(--ui)}.ds-pick{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.ds-panel h3{font:700 18px/1.3 var(--ui);margin:0 0 6px}.ds-panel p{font-size:15.5px;margin:0 0 8px}.ds-tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--verde)}"
     }
   ],
   "narrative": {
     "northStar": "El Mosquitero",
-    "overview": "La app es un mosquitero que se cierra sobre el mosquito. La noche se ve a través del tul: fondo verde noche, superficies y líneas como hilos verdes oscuros, texto color tul pálido. La malla hexagonal del tul no es decoración: es la cuadrícula con que se ubica. Aparece como dobladillo bajo la cabecera, como margen del estado vacío, como la celda que se cierra sobre la mota en la cámara y como los paños del mosquitero vistos desde abajo en el Barrido 360°.\n\nEl color es plano y semántico. Menta es el sistema (activo, escuchando, foco); coral es únicamente el mosquito detectado; ámbar es calibrar y precaución. Las cifras cambian dentro de celdas fijas, como en un tablero de estación, y al detectar, lo secundario se atenúa para que lo único vivo sea el hallazgo. Los documentos (`propuesta.html`, `agente.html`) son el mismo tul de día: lino claro con tinta verde, con la noche reservada para el marco y las bandas de datos.\n\nSe rechaza la app nocturna genérica de fondo negro con un acento neón y la mira táctica: nada de retículas, brillos, degradados ni rojo de alarma.",
+    "overview": "La app es un mosquitero que se cierra sobre el mosquito. La noche se ve a través del tul: fondo verde noche, superficies y líneas como hilos verdes oscuros, texto color tul pálido. La malla hexagonal del tul no es decoración: es la cuadrícula con que se ubica. Aparece como dobladillo bajo la cabecera, como margen del estado vacío, como la celda que se cierra sobre la mota en la cámara y como los paños del mosquitero vistos desde abajo en el Barrido 360°.\n\nEl color es plano y semántico. Menta es el sistema (activo, escuchando, foco); coral es únicamente el mosquito detectado; ámbar es calibrar y precaución. Las cifras cambian dentro de celdas fijas, como en un tablero de estación, y al detectar, lo secundario se atenúa para que lo único vivo sea el hallazgo. Los documentos (`propuesta.html`, `agente.html`) son el mismo tul de día: lino crudo (gris cálido sin teñir, ni crema ni blanco) con tinta verde, con la noche reservada para el marco y las bandas de datos.\n\nSe rechaza la app nocturna genérica de fondo negro con un acento neón y la mira táctica: nada de retículas, brillos, degradados ni rojo de alarma.",
     "keyCharacteristics": [
       "Verde noche (no negro) con hilos verdes como bordes; color plano sin brillos.",
       "Tres acentos con un solo significado cada uno: menta sistema, coral mosquito, ámbar calibrar/precaución.",
