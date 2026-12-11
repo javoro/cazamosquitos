@@ -470,7 +470,7 @@ function audioLoop() {
   $('.readout').classList.toggle('hot', !!det); $('#v-oir').classList.toggle('hot', !!det);
   $('#lvlBar').style.width = A.lvl + '%';
   const st = $('#ost');
-  if (det) { st.textContent = A.lvl > 60 ? 'Muy cerca' : A.lvl > 30 ? 'Te acercas' : 'Zumbido lejano'; st.className = 'st hot'; $('#ofq').innerHTML = '<span class="m">' + Math.round(A.f0) + ' Hz</span> · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'mosquito hembra'); }
+  if (det) { st.textContent = A.lvl > 60 ? 'Muy cerca' : A.lvl > 30 ? 'Te acercas' : 'Zumbido lejano'; st.className = 'st hot'; $('#ofq').innerHTML = '<span class="m">' + Math.round(A.f0) + ' Hz</span> · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'posible mosquito hembra'); }
   else { st.textContent = 'Escuchando…'; st.className = 'st'; $('#ofq').textContent = 'Sin zumbido por ahora'; }
   const now = performance.now();
   if (det && now - (A.lastVib || 0) > 1600 - A.lvl * 12) { buzz(40); A.lastVib = now; }

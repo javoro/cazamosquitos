@@ -98,7 +98,7 @@ canvas.sm{width:100%;max-width:260px;aspect-ratio:1;display:block}
   <div class="type-row"><span>Sección · 800 · 27</span><div style="font:800 var(--primitive-fontSize-27)/1.15 var(--font-body)">El zumbido cae en una franja</div></div>
   <div class="type-row"><span>Estado · 700 · 18</span><div style="font:700 var(--primitive-fontSize-18)/1.25 var(--font-body)">Muy cerca</div></div>
   <div class="type-row"><span>Cuerpo · 400 · 17</span><div style="font:400 var(--primitive-fontSize-17)/1.6 var(--font-body)">Camina despacio con el borde inferior del celular por delante.</div></div>
-  <div class="type-row"><span>Medida · mono 400 · 13</span><div style="font:400 var(--primitive-fontSize-13) var(--font-measure)">564 Hz · 18:26:15 · US$404.45</div></div>
+  <div class="type-row"><span>Medida · mono 400 · 13</span><div style="font:400 var(--primitive-fontSize-13) var(--font-measure)">564 Hz · 18:26:15 · $10,146</div></div>
 </div>
 
 <section class="night dark" id="app" aria-label="Componentes de la app">
@@ -257,16 +257,16 @@ canvas.sm{width:100%;max-width:260px;aspect-ratio:1;display:block}
   <h2>Componentes de documento, de día</h2>
   <p>Los mismos tokens en el tema claro. Lo que en la app es coral aquí sólo aparece en datos de mosquito; las advertencias usan ámbar.</p>
   <h3>Tabla con etiquetas</h3>
-  <div class="tw"><table class="cm-table"><thead><tr><th>Sistema</th><th>Qué hace</th><th style="text-align:right">Precio</th></tr></thead><tbody>
-    <tr><td><b>Bzigo Iris</b></td><td><span class="cm-tag ok">Señala</span> con láser clase 1</td><td class="n">US$139–299</td></tr>
-    <tr><td><b>Photon Matrix</b></td><td><span class="cm-tag no">Mata</span> con láser dirigido</td><td class="n">≈ US$1,000</td></tr>
-    <tr><td><b>Proyectos Raspberry Pi</b></td><td><span class="cm-tag mid">Prototipo</span> con servos</td><td class="n">US$150–400</td></tr>
+  <div class="tw"><table class="cm-table"><thead><tr><th>Sistema</th><th>Qué hace</th><th style="text-align:right">Precio (MXN)</th></tr></thead><tbody>
+    <tr><td><b>Bzigo Iris</b></td><td><span class="cm-tag ok">Señala</span> con láser clase 1</td><td class="n">≈ $2,800–5,900</td></tr>
+    <tr><td><b>Photon Matrix</b></td><td><span class="cm-tag no">Mata</span> con láser dirigido</td><td class="n">≈ $19,900</td></tr>
+    <tr><td><b>Proyectos Raspberry Pi</b></td><td><span class="cm-tag mid">Prototipo</span> con servos</td><td class="n">$3,000–8,000</td></tr>
   </tbody></table></div>
   <p class="src">Regla de cabecera <code>--table-head-rule</code> 2px; filas <code>--table-row-rule</code>; etiquetas <code>--tag-ok</code>, <code>--tag-no</code> (neutra: no es una detección), <code>--tag-mid</code>.</p>
   <h3>Panel, opción recomendada y seguridad</h3>
   <div class="demo-row">
-    <div class="cm-panel"><b>Mínimo</b><div class="big">US$370</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve en la oscuridad y avisa con foto.</p></div>
-    <div class="cm-panel pick"><b>Recomendado</b><div class="big">US$510</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve, confirma y señala con láser seguro.</p></div>
+    <div class="cm-panel"><b>Mínimo</b><div class="big">$8,800</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve en la oscuridad y avisa con foto.</p></div>
+    <div class="cm-panel pick"><b>Recomendado</b><div class="big">$12,200</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve, confirma y señala con láser seguro.</p></div>
     <div class="cm-safe"><h4>Láser: sólo clase 1 o 2</h4><p style="margin:0;font-size:15px">Nunca apuntar a la altura de los ojos; corte automático si hay movimiento grande.</p></div>
   </div>
   <p class="src">Panel <code>--panel-bg</code>/<code>--panel-border</code>; recomendado <code>--panel-pick-border</code> doble; caja de seguridad <code>--safe-border</code> 2px y título <code>--safe-title</code>.</p>
@@ -302,7 +302,7 @@ document.querySelectorAll('[data-tabs]').forEach(g => g.onclick = e => { const b
 $('#lvlIn').oninput = e => { const v = +e.target.value, hot = v > 40, on = v > 2;
   $('#rdN').textContent = on ? v : '–'; $('#rdN').className = 'cm-num' + (on ? '' : ' idle'); $('#rd').classList.toggle('hot', hot); $('#rdB').style.width = v + '%';
   $('#rdS').textContent = hot ? (v > 60 ? 'Muy cerca' : 'Te acercas') : on ? 'Escuchando…' : 'Listo para escuchar';
-  $('#rdF').innerHTML = hot ? '<span class="m">564 Hz</span> · mosquito hembra' : on ? 'Sin zumbido por ahora' : 'Cercanía de 0 a 100'; };
+  $('#rdF').innerHTML = hot ? '<span class="m">564 Hz</span> · posible mosquito hembra' : on ? 'Sin zumbido por ahora' : 'Cercanía de 0 a 100'; };
 // dibujos con los tokens de noche
 const T = n => css(night, n);
 const hex = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); };
