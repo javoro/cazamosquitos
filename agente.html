@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agente cazamosquitos</title>
+<meta name="description" content="Investigación y propuesta para convertir Cazamosquitos en un agente autónomo con cámaras, micrófonos y láser externos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Documento de propuesta (modo Read): conclusión primero, un diagrama que resume el sistema,
+   luego secciones cuyo título dice su punto. Mismo mundo visual que la app: ciruela noche, rojo, lila.
+   Atkinson Hyperlegible Next para leer; Archivo sólo en títulos. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#16121d);--ink:light-dark(#1a1522,#f3eee6);--dim:light-dark(#574d66,#b8aec6);
+  --line:light-dark(#e3dcea,#3a3147);--panel:light-dark(#f6f2fa,#201a2a);
+  --red:light-dark(#c8262d,#ff5a5a);--lil:light-dark(#5b3fd6,#a993ff);--ok:light-dark(#137a4f,#7fe0b6);--warn:light-dark(#9a5b00,#f2b866)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+::selection{background:rgba(255,77,77,.3)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px)}
+h1{font:800 clamp(32px,5.2vw,48px)/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance;max-width:20ch}
+h2{font:800 25px/1.15 Archivo,system-ui,sans-serif;letter-spacing:-.01em;margin:56px 0 12px;text-wrap:balance}
+h3{font:700 18px/1.3 "Atkinson Hyperlegible Next",system-ui,sans-serif;margin:20px 0 6px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:19px;max-width:64ch}
+.top{padding-top:clamp(28px,5vw,56px)}
+a{color:var(--lil);text-underline-offset:3px}
+code{font-size:15px;background:var(--panel);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+
+/* diagrama del sistema */
+.sys{background:#110e17;color:#f3eee6;margin-top:32px;padding:32px 0}
+.sys h2{color:#f3eee6;margin:0 0 6px;font-size:21px}
+.sys>.wrap>p{color:#b8aec6;font-size:15px;margin-bottom:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.1fr) 28px minmax(0,1fr);align-items:stretch}
+.col{display:flex;flex-direction:column;gap:8px}
+.col>b{font-size:14px;color:#b8aec6;font-weight:600;margin-bottom:2px}
+.node{background:#201a2a;border:1px solid #3a3147;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.35}
+.node small{display:block;color:#a99fb8;font-size:13px;margin-top:2px}
+.node.brain{border-color:#a993ff;background:#241d33;flex:1;display:flex;flex-direction:column;gap:6px}
+.node.brain strong{font-size:17px}
+.node.act{border-color:#ff5a5a}
+.node.you{border-color:#7fe0b6}
+.arrow{display:flex;align-items:center;justify-content:center;color:#6f6582}
+.arrow svg{width:22px;height:22px}
+.loop{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.loop span{font-size:13px;padding:3px 8px;border-radius:999px;background:#2f2640;color:#e7defa}
+.loop span.k{background:#ff5a5a;color:#16121d;font-weight:700}
+
+/* tablas y bloques */
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--dim);font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{color:var(--ok);border:1px solid currentColor}.tag.no{color:var(--red);border:1px solid currentColor}.tag.mid{color:var(--warn);border:1px solid currentColor}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin-top:0}
+.card p{font-size:15.5px;margin-bottom:8px}
+.card.pick{border-color:var(--lil);box-shadow:inset 0 0 0 1px var(--lil)}
+.verdict{font-size:14px;font-weight:700;color:var(--lil)}
+ol.ph{padding-left:0;list-style:none;counter-reset:ph;margin:14px 0}
+ol.ph>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.ph>li::before{counter-increment:ph;content:counter(ph);font:800 22px/1 Archivo,system-ui,sans-serif;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--red)}
+ol.ph h3{margin:6px 0 4px}
+ol.ph p{font-size:16px}
+.safe{border:2px solid var(--red);border-radius:12px;padding:16px 18px;margin:16px 0}
+.safe h3{margin-top:0;color:var(--red)}
+.safe ul{margin:0;padding-left:1.2em}.safe li{margin-bottom:6px;max-width:70ch}
+.src{font-size:14px;color:var(--dim)}.src a{color:var(--dim)}
+footer{margin:56px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.arrow{height:30px}.arrow svg{transform:rotate(90deg)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left}.stack td::before{content:attr(data-l);color:var(--dim);font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <h1>Un agente cazador sí es viable si apunta y avisa; matar con láser no lo es en casa</h1>
+  <p class="lead">Recomiendo un <b>centro local</b> (una Raspberry Pi 5) que escucha, mira con cámaras infrarrojas, confirma al mosquito posado, lo <b>señala con un láser de baja potencia</b> y te avisa al celular con foto y lugar. Es la idea del Bzigo Iris, abierta y ampliable. Los equipos que lo matan con láser (Photon Matrix, Photonic Fence) usan potencias peligrosas para los ojos; no recomiendo construir eso en casa.</p>
+</div>
+
+<section class="sys" aria-label="Arquitectura del agente">
+  <div class="wrap">
+    <h2>Arquitectura: sensores alrededor, un cerebro local, el celular como mando</h2>
+    <p>Todo el procesamiento ocurre en el cuarto; ninguna imagen del dormitorio sale a internet.</p>
+    <div class="cols">
+      <div class="col"><b>Sentir</b>
+        <div class="node">Cámara infrarroja 850 nm<small>Ve en la oscuridad; el mosquito no ve esa luz</small></div>
+        <div class="node">Cámaras ESP32-S3<small>Baratas, una por pared</small></div>
+        <div class="node">Arreglo de 4 micrófonos<small>Dirección del zumbido</small></div>
+        <div class="node">Tu celular<small>La app actual sirve como sensor extra</small></div>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+      <div class="col"><b>Decidir</b>
+        <div class="node brain"><strong>Centro local</strong>Raspberry Pi 5 con acelerador de IA<small>Modelo de visión entrenado con mosquitos, fusión de sonido e imagen, reglas de seguridad del láser</small>
+          <div class="loop" aria-label="Ciclo del agente"><span>oír</span><span>buscar</span><span>confirmar</span><span>seguir</span><span class="k">señalar</span><span>aprender</span></div>
+        </div>
+      </div>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+      <div class="col"><b>Actuar</b>
+        <div class="node act">Puntero láser clase 1–2 en torreta<small>Marca al mosquito posado</small></div>
+        <div class="node act">Luz inteligente<small>Enciende la zona donde está</small></div>
+        <div class="node you">Aviso al celular<small>Foto, hora y punto en el plano del cuarto</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <h2>Lo que ya existe muestra que la parte difícil es detectar, no disparar</h2>
+  <div class="tw">
+  <table class="stack">
+    <thead><tr><th>Sistema</th><th>Cómo detecta</th><th>Qué hace</th><th>Precio</th><th>Lección para nosotros</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Sistema"><b>Bzigo Iris</b></td><td data-l="Detecta">Cámara infrarroja + visión artificial</td><td data-l="Hace"><span class="tag ok">Señala</span> con láser clase 1 y avisa al celular</td><td class="n" data-l="Precio">US$139–299 (varía)</td><td data-l="Lección">Es el modelo a seguir: seguro y útil. Disponibilidad irregular.</td></tr>
+      <tr><td data-l="Sistema"><b>Photon Matrix</b></td><td data-l="Detecta">LiDAR, hasta 6 m</td><td data-l="Hace"><span class="tag no">Mata</span> con láser dirigido por galvanómetro</td><td class="n" data-l="Precio">≈ US$1,000</td><td data-l="Lección">Financiado en Indiegogo (US$2.7 M); producción retrasada y sin pruebas independientes.</td></tr>
+      <tr><td data-l="Sistema"><b>Photonic Fence</b></td><td data-l="Detecta">Cámara + fondo retrorreflectante; forma, velocidad y aleteo</td><td data-l="Hace"><span class="tag no">Mata</span> a 30 m, distingue abejas</td><td class="n" data-l="Precio">Investigación</td><td data-l="Lección">Necesita un fondo controlado; no sirve tal cual en un cuarto.</td></tr>
+      <tr><td data-l="Sistema"><b>Proyectos Raspberry Pi</b> (Rakhmatulin, Mosquito FLAK)</td><td data-l="Detecta">Pi Camera + OpenCV / YOLO</td><td data-l="Hace"><span class="tag mid">Prototipo</span> láser con galvanómetro o servos</td><td class="n" data-l="Precio">US$150–400</td><td data-l="Lección">Código abierto para reutilizar; la Pi sola es lenta; en una Jetson Nano el detector llegó a 30–35 cuadros/s.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Tres formas de armarlo; recomiendo el centro local</h2>
+  <div class="grid3">
+    <div class="card"><h3>A. Celular viejo como centinela</h3>
+      <p>Un Android en desuso, apoyado y conectado al cargador, corre la app en modo Vigilar toda la noche y te manda la alerta a tu celular.</p>
+      <p><b>Costo:</b> casi cero. <b>Límite:</b> una sola cámara, sin láser, sin orientación.</p>
+      <p class="verdict">Para empezar esta semana</p></div>
+    <div class="card pick"><h3>B. Centro local (Raspberry Pi 5)</h3>
+      <p>Cámara infrarroja, torreta con puntero láser seguro y micrófonos conectados a la Pi; el celular sólo recibe avisos y muestra el plano.</p>
+      <p><b>Costo:</b> unos US$200–300. <b>Límite:</b> hay que armar y entrenar el modelo.</p>
+      <p class="verdict">Recomendado</p></div>
+    <div class="card"><h3>C. Todo conectado al celular</h3>
+      <p>Cámaras y torreta hablan directo con la app por Bluetooth o wifi.</p>
+      <p><b>Límite:</b> el iPhone no soporta Bluetooth ni puerto serie desde el navegador, y una app https no puede hablar con un aparato http de la red local sin rodeos.</p>
+      <p class="verdict">No recomendado</p></div>
+  </div>
+
+  <h2>Cada dispositivo aporta una pieza distinta</h2>
+  <div class="tw">
+  <table class="stack">
+    <thead><tr><th>Dispositivo</th><th>Para qué sirve</th><th>Qué tan maduro está</th><th>Costo aprox.</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Dispositivo"><b>Cámara sin filtro IR</b> (Raspberry Pi Camera Module 3 NoIR) + foco infrarrojo 850 nm</td><td data-l="Para qué">Ver al mosquito posado o volando a oscuras sin despertarte ni alterarlo: 850 nm es invisible para él y casi invisible para ti.</td><td data-l="Madurez"><span class="tag ok">Probado</span> en laboratorios con 100 cuadros/s</td><td class="n" data-l="Costo">US$35–50</td></tr>
+      <tr><td data-l="Dispositivo"><b>Acelerador de IA</b> (Raspberry Pi AI HAT+, Hailo)</td><td data-l="Para qué">Correr el detector de visión en tiempo real en la Pi.</td><td data-l="Madurez"><span class="tag ok">Comercial</span></td><td class="n" data-l="Costo">US$70–110</td></tr>
+      <tr><td data-l="Dispositivo"><b>Cámaras ESP32-S3</b> (XIAO ESP32S3 Sense, LILYGO T-SIMCAM)</td><td data-l="Para qué">Vigilar varias paredes; cada una avisa al centro cuando ve una mota nueva.</td><td data-l="Madurez"><span class="tag mid">Usado</span> en trampas de insectos; no hay modelo de mosquito publicado</td><td class="n" data-l="Costo">US$15–25 c/u</td></tr>
+      <tr><td data-l="Dispositivo"><b>Arreglo de 4 micrófonos</b> (tipo ReSpeaker, o 4 INMP441 en un ESP32)</td><td data-l="Para qué">Saber que hay mosquito y de qué lado: la diferencia de tiempo de llegada entre micrófonos da la dirección.</td><td data-l="Madurez"><span class="tag mid">Investigación</span>: se hace con aves y murciélagos; con mosquitos en un cuarto casi no hay trabajos</td><td class="n" data-l="Costo">US$10–60</td></tr>
+      <tr><td data-l="Dispositivo"><b>Torreta pan-tilt</b> con módulo láser rojo clase 2 (&lt; 1 mW)</td><td data-l="Para qué">Señalar al mosquito posado para que lo aplastes.</td><td data-l="Madurez"><span class="tag ok">Simple</span>: dos servos y un ESP32</td><td class="n" data-l="Costo">US$10–20</td></tr>
+      <tr><td data-l="Dispositivo"><b>Galvanómetro</b> (espejos rápidos)</td><td data-l="Para qué">Apuntar en milisegundos para seguir a uno en vuelo.</td><td data-l="Madurez"><span class="tag mid">Avanzado</span>: calibración delicada</td><td class="n" data-l="Costo">US$60–150</td></tr>
+      <tr><td data-l="Dispositivo"><b>Segunda cámara</b> (estéreo)</td><td data-l="Para qué">Posición 3D del mosquito en vuelo.</td><td data-l="Madurez"><span class="tag mid">Laboratorio</span>: en un cuarto amueblado es difícil</td><td class="n" data-l="Costo">US$35</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">Precios aproximados en dólares, para orientarse; revísalos antes de comprar.</p>
+
+  <h2>El agente es un ciclo de control, no un chatbot</h2>
+  <p>«Agente» aquí significa que trabaja solo toda la noche. El ciclo corre en el centro local en milisegundos: <b>oír</b> (el micrófono confirma que hay mosquito en el cuarto y de qué lado), <b>buscar</b> (gira la cámara hacia ese lado), <b>confirmar</b> (el modelo de visión ve una mota con forma de mosquito que se mantiene varios cuadros), <b>seguir</b> (lo rastrea si se mueve), <b>señalar</b> (láser seguro + aviso al celular) y <b>aprender</b> (guarda dónde se posan para mostrarte un mapa de calor de tu cuarto).</p>
+  <p>Un modelo de lenguaje como Claude no sirve dentro de ese ciclo, porque tarda segundos y el mosquito no espera. Sí sirve fuera: leer el registro de la noche y decirte por la mañana «se posaron 4 veces en la pared sobre la cabecera; revisa la ventana de ese lado».</p>
+
+  <h2>Cómo se conecta todo</h2>
+  <ul>
+    <li><b>Centro ↔ cámaras y torreta:</b> wifi local con MQTT, o ESP-NOW entre placas ESP32. No necesita internet.</li>
+    <li><b>Centro → tu celular:</b> notificaciones push con un servicio como <a href="https://ntfy.sh">ntfy</a> (de código abierto; se puede alojar en la propia Pi). Funciona en Android y iPhone.</li>
+    <li><b>Panel en el celular:</b> la Pi sirve su propia página. Para que tenga https válido (y así el navegador permita cámara y micrófono del celular), la opción más simple es una red privada tipo Tailscale, que entrega certificado al aparato.</li>
+    <li><b>Por qué no directo desde la app actual:</b> Safari en iPhone no soporta Web Bluetooth ni Web Serial (Apple se opone), y una página https no puede abrir conexiones sin cifrar a la red local.</li>
+  </ul>
+
+  <div class="safe">
+    <h3>Seguridad del láser: reglas no negociables</h3>
+    <ul>
+      <li><b>Sólo clase 1 o 2</b> (menos de 1 mW). La clase 3B (5–500 mW) ya puede dañar el ojo y la 4 quema piel y puede iniciar fuego. Matar un mosquito exige potencias muy superiores a las de un puntero seguro.</li>
+      <li><b>Mide el módulo:</b> los láseres baratos mienten; en una prueba universitaria uno marcado «&lt; 5 mW» emitía casi 70 mW. El verde es más riesgoso que el rojo.</li>
+      <li><b>Bloqueos en el programa:</b> el láser sólo se enciende sobre paredes y techo dentro de una zona definida, nunca si la cámara detecta una persona o mascota en el encuadre, y se apaga solo a los 10 s.</li>
+      <li>Si se quiere eliminar al mosquito con láser, comprar un equipo certificado; no construirlo.</li>
+    </ul>
+  </div>
+
+  <h2>Plan por fases</h2>
+  <ol class="ph">
+    <li><div><h3>Centinela con celular viejo (1 semana)</h3><p>A la app actual se le agrega el envío de alertas a otro celular (ntfy). Un Android viejo vigila la pared junto a la cama. Sirve para medir cuántos mosquitos hay y dónde se posan, sin comprar nada.</p></div></li>
+    <li><div><h3>Centro local que ve en la oscuridad (2–3 semanas)</h3><p>Raspberry Pi 5 + acelerador de IA + cámara NoIR + foco infrarrojo. Entrenar un detector pequeño (tipo YOLO) con fotos de mosquitos posados en paredes, incluidas las de tu cuarto. Panel con el plano del cuarto y alertas.</p></div></li>
+    <li><div><h3>Torreta que señala (1–2 semanas)</h3><p>ESP32 con dos servos y láser clase 2, calibrado para que cada píxel de la cámara corresponda a un ángulo de la torreta. Con las reglas de seguridad de arriba desde el primer día.</p></div></li>
+    <li><div><h3>Oído direccional (experimental)</h3><p>Arreglo de 4 micrófonos para estimar de qué lado viene el zumbido y girar la cámara hacia allá. Es la parte con menos investigación previa: medir antes de prometer.</p></div></li>
+    <li><div><h3>Seguimiento en vuelo (opcional)</h3><p>Segunda cámara para 3D y galvanómetro para apuntar rápido. Sólo si las fases anteriores funcionan bien.</p></div></li>
+  </ol>
+
+  <h2>Riesgos y preguntas abiertas</h2>
+  <ul>
+    <li><b>Falsos positivos:</b> manchas, cables y sombras. Ya lo vimos en tu cuarto con la app; el modelo entrenado y la luz infrarroja controlada lo reducen, pero hay que medirlo.</li>
+    <li><b>Privacidad:</b> son cámaras en un dormitorio. Procesar todo en la Pi, no subir video y guardar sólo recortes pequeños de cada detección.</li>
+    <li><b>Detectar en vuelo es mucho más difícil que posado.</b> Por eso el plan empieza por el mosquito posado, como hace Bzigo.</li>
+    <li><b>Normas:</b> la venta y uso de láseres de más de 5 mW está restringida en varios países; revisa la de tu país antes de comprar cualquier módulo.</li>
+  </ul>
+
+  <footer class="src">
+    <p>Fuentes: <a href="https://newatlas.com/around-the-home/photon-matrix-laser-mosquitoes">Photon Matrix (New Atlas)</a>, <a href="https://www.tomshardware.com/peripherals/futuristic-mosquito-zapping-laser-now-available-to-buy-video-shows-device-in-action-tiny-device-shoots-down-bugs-like-a-personal-air-defense-system-but-costs-usd1-000">Tom's Hardware</a>, <a href="https://www.scmp.com/economy/china-economy/article/3358508/chinas-ai-powered-laser-mosquito-zapper-goes-viral-after-crowdfunding-success">SCMP</a>, <a href="https://zmescience.com/science/mosquito-air-defense">ZME Science</a> · <a href="https://spectrum.ieee.org/consumer-electronics/gadgets/backyard-star-wars">Photonic Fence (IEEE Spectrum)</a>, <a href="https://link.springer.com/10.1038/s41598-024-57804-6">Sci. Rep. 2024</a>, <a href="https://link.springer.com/10.1038/s41598-020-71824-y">Sci. Rep. 2020</a> · <a href="https://bzigo.com/products/bzigo-iris-smart-home-mosquito-protector">Bzigo Iris</a>, <a href="https://newatlas.com/around-the-home/bzigo-iris-mosquito-tracker-update-2025">New Atlas 2025</a> · <a href="https://www.tomshardware.com/news/raspberry-pi-mosquito-laser">Raspberry Pi mosquito laser</a>, <a href="https://joris-gentinetta.github.io/projects/mosquito_FLAK">Mosquito FLAK</a>, <a href="https://arxiv.org/abs/2105.14190">arXiv 2105.14190</a> · <a href="https://cshprotocols.cshlp.org/content/2023/2/pdb.prot107927.full">Seguimiento 3D con infrarrojo (CSH Protocols)</a>, <a href="https://arxiv.org/html/2505.13615v2">arXiv 2505.13615</a> · <a href="https://arxiv.org/html/2401.01026v2">Arreglo de micrófonos y mosquitos (arXiv 2401.01026)</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8581004">Localización acústica de animales</a> · <a href="https://arxiv.org/html/2411.14467v2">Cámaras ESP32-S3 para insectos (arXiv 2411.14467)</a>, <a href="https://www.hackster.io/news/this-tinyml-project-listens-out-for-dangerous-mosquitoes-using-low-cost-hardware-and-edge-impulse-2dc7a3c7d4aa">TinyML acústico</a> · <a href="https://www.testmuai.com/web-technologies/web-bluetooth-safari/">Web Bluetooth en Safari</a>, <a href="https://hacks.mozilla.org/2026/05/web-serial-support-in-firefox/">Web Serial en Firefox</a> · <a href="https://ehs.berkeley.edu/node/537">Clases de láser (UC Berkeley)</a>, <a href="https://ehs.washington.edu/system/files/resources/laser-pointer-safety.pdf">Seguridad de punteros (U. Washington)</a>, <a href="https://www.fda.gov/radiation-emitting-products/laser-products-and-instruments/important-information-laser-pointer-manufacturers">FDA</a>.</p>
+    <p>Diciembre de 2026. Las cifras de productos vienen de sus fabricantes o de la prensa; no hay pruebas independientes de su eficacia.</p>
+  </footer>
+</div>
+</body>
+</html>

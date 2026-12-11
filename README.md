@@ -9,3 +9,5 @@ App web instalable (PWA) para localizar mosquitos en una habitación con el celu
 Todo se procesa en el teléfono; no se envía audio ni video. Requiere abrirse por `https://` (GitHub Pages).
 
 `propuesta.html` contiene el análisis de alternativas y el plan por fases.
+
+`agente.html` contiene la investigación y la propuesta para convertir la app en un agente con cámaras, micrófonos y láser externos.
