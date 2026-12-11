@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T18:38:30+00:00",
+  "title": "Design System: Cazamosquitos",
+  "extensions": {
+    "colorMeta": {
+      "noche": {
+        "role": "neutral",
+        "displayName": "Noche",
+        "canonical": "#0c1412",
+        "purpose": "Fondo de la app, del instrumento y de las bandas de noche.",
+        "tonalRamp": [
+          "#212c29",
+          "#32534b",
+          "#47766a",
+          "#5c998a",
+          "#80b2a6",
+          "#a6c9c1",
+          "#cce0db",
+          "#f0f4f3"
+        ]
+      },
+      "noche-2": {
+        "role": "neutral",
+        "displayName": "Noche 2",
+        "canonical": "#121d1a",
+        "purpose": "Superficies: cabecera, navegación, celdas, tarjetas.",
+        "tonalRamp": [
+          "#212b28",
+          "#335249",
+          "#487468",
+          "#5e9787",
+          "#81b1a4",
+          "#a7c8bf",
+          "#cde0db",
+          "#f1f4f3"
+        ]
+      },
+      "noche-3": {
+        "role": "neutral",
+        "displayName": "Noche 3",
+        "canonical": "#1a2925",
+        "purpose": "Hover y estado elegido sobre superficies.",
+        "tonalRamp": [
+          "#222b28",
+          "#335149",
+          "#497368",
+          "#5f9687",
+          "#82b0a4",
+          "#a8c8bf",
+          "#cddfda",
+          "#f1f4f3"
+        ]
+      },
+      "hilo": {
+        "role": "neutral",
+        "displayName": "Hilo",
+        "canonical": "#263632",
+        "purpose": "Bordes de 1px.",
+        "tonalRamp": [
+          "#232a28",
+          "#374e48",
+          "#4e6f67",
+          "#659085",
+          "#87aba2",
+          "#abc4be",
+          "#cfddda",
+          "#f1f3f3"
+        ]
+      },
+      "hilo-2": {
+        "role": "neutral",
+        "displayName": "Hilo 2",
+        "canonical": "#3a524b",
+        "purpose": "Bordes de botón, rayos del barrido.",
+        "tonalRamp": [
+          "#232a28",
+          "#374e47",
+          "#4e6f65",
+          "#658f83",
+          "#88aaa0",
+          "#abc4bd",
+          "#cfddd9",
+          "#f1f3f3"
+        ]
+      },
+      "tul": {
+        "role": "neutral",
+        "displayName": "Tul",
+        "canonical": "#e2ebe6",
+        "purpose": "Texto principal.",
+        "tonalRamp": [
+          "#222a26",
+          "#364e41",
+          "#4d705c",
+          "#649178",
+          "#86ac97",
+          "#aac5b6",
+          "#cfded5",
+          "#f1f4f2"
+        ]
+      },
+      "tul-2": {
+        "role": "neutral",
+        "displayName": "Tul 2",
+        "canonical": "#adc0b7",
+        "purpose": "Texto secundario.",
+        "tonalRamp": [
+          "#232926",
+          "#3a4b43",
+          "#526b5f",
+          "#6a8a7b",
+          "#8ca69a",
+          "#aec1b8",
+          "#d1dcd6",
+          "#f1f3f2"
+        ]
+      },
+      "tul-3": {
+        "role": "neutral",
+        "displayName": "Tul 3",
+        "canonical": "#8aa096",
+        "purpose": "Texto terciario, cifra en reposo, pestañas inactivas.",
+        "tonalRamp": [
+          "#242826",
+          "#3b4943",
+          "#55685f",
+          "#6e877c",
+          "#8ea49a",
+          "#b0bfb8",
+          "#d2dad7",
+          "#f2f3f2"
+        ]
+      },
+      "menta": {
+        "role": "primary",
+        "displayName": "Menta del mosquitero",
+        "canonical": "#86d1ad",
+        "purpose": "Sistema: activo, escuchando, foco, malla.",
+        "tonalRamp": [
+          "#1d3027",
+          "#256043",
+          "#348960",
+          "#43b17d",
+          "#6bc79b",
+          "#98d8b9",
+          "#c4e9d7",
+          "#eff5f2"
+        ]
+      },
+      "menta-fondo": {
+        "role": "primary",
+        "displayName": "Fondo menta",
+        "canonical": "#1d3d33",
+        "purpose": "Relleno del botón principal.",
+        "tonalRamp": [
+          "#1f2e29",
+          "#2b5a4b",
+          "#3d806b",
+          "#4fa68b",
+          "#75bda7",
+          "#9ed1c1",
+          "#c8e5dc",
+          "#f0f5f3"
+        ]
+      },
+      "coral": {
+        "role": "secondary",
+        "displayName": "Coral del mosquito",
+        "canonical": "#ff7f61",
+        "purpose": "Sólo el mosquito detectado.",
+        "tonalRamp": [
+          "#3b1911",
+          "#851900",
+          "#bd2400",
+          "#f52e00",
+          "#ff5a33",
+          "#ff8b70",
+          "#ffbdad",
+          "#f9eeeb"
+        ]
+      },
+      "ambar": {
+        "role": "tertiary",
+        "displayName": "Ámbar",
+        "canonical": "#e9c46a",
+        "purpose": "Calibrar y precaución.",
+        "tonalRamp": [
+          "#362d17",
+          "#745711",
+          "#a47c18",
+          "#d5a01f",
+          "#e5b94d",
+          "#edce83",
+          "#f5e3b8",
+          "#f7f4ed"
+        ]
+      },
+      "fondo": {
+        "role": "neutral",
+        "displayName": "Lino",
+        "canonical": "#f2f5f1",
+        "purpose": "Fondo de documentos (light-dark(#f2f5f1, #0c1412)).",
+        "tonalRamp": [
+          "#242a23",
+          "#3d4d37",
+          "#566e4f",
+          "#708f66",
+          "#90aa88",
+          "#b2c4ac",
+          "#d3ddcf",
+          "#f2f3f1"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#e7eee8",
+        "purpose": "Paneles y código en documentos (light-dark(#e7eee8, #121d1a)).",
+        "tonalRamp": [
+          "#232a24",
+          "#374e3a",
+          "#4e6e53",
+          "#668f6b",
+          "#88aa8d",
+          "#abc4af",
+          "#cfddd1",
+          "#f1f3f1"
+        ]
+      },
+      "linea": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#c9d6cd",
+        "purpose": "Bordes en documentos (light-dark(#c9d6cd, #263632)).",
+        "tonalRamp": [
+          "#232925",
+          "#394b3f",
+          "#516b59",
+          "#6a8b74",
+          "#8ba794",
+          "#aec1b4",
+          "#d1dcd4",
+          "#f1f3f2"
+        ]
+      },
+      "linea-2": {
+        "role": "neutral",
+        "displayName": "Línea 2",
+        "canonical": "#9fb4a8",
+        "purpose": "Bordes fuertes y scrollbar en documentos (light-dark(#9fb4a8, #3a524b)).",
+        "tonalRamp": [
+          "#242926",
+          "#3a4a41",
+          "#536a5d",
+          "#6b8978",
+          "#8ca697",
+          "#afc0b6",
+          "#d1dbd5",
+          "#f1f3f2"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#13201c",
+        "purpose": "Texto de documentos (light-dark(#13201c, #e2ebe6)).",
+        "tonalRamp": [
+          "#212c28",
+          "#315349",
+          "#467668",
+          "#5b9a86",
+          "#7fb3a3",
+          "#a5cabf",
+          "#cce1da",
+          "#f0f4f3"
+        ]
+      },
+      "tinta-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "#44574f",
+        "purpose": "Texto secundario de documentos (light-dark(#44574f, #adc0b7)).",
+        "tonalRamp": [
+          "#242927",
+          "#3a4a44",
+          "#536a60",
+          "#6b897d",
+          "#8ca69b",
+          "#afc0b9",
+          "#d1dbd7",
+          "#f1f3f2"
+        ]
+      },
+      "verde": {
+        "role": "primary",
+        "displayName": "Verde tinta",
+        "canonical": "#22614b",
+        "purpose": "Enlaces, foco, elección en documentos (light-dark(#22614b, #86d1ad)).",
+        "tonalRamp": [
+          "#1c3029",
+          "#22624c",
+          "#318c6c",
+          "#40b58c",
+          "#68caa8",
+          "#95dac2",
+          "#c3eadc",
+          "#eff6f3"
+        ]
+      },
+      "coral-dia": {
+        "role": "secondary",
+        "displayName": "Coral de día",
+        "canonical": "#b3412a",
+        "purpose": "--coral en documentos con tema claro (light-dark(#b3412a, #ff7f61)).",
+        "tonalRamp": [
+          "#331e19",
+          "#6b2719",
+          "#993824",
+          "#c6482f",
+          "#d86f5a",
+          "#e49a8b",
+          "#efc5bd",
+          "#f7efee"
+        ]
+      },
+      "ambar-dia": {
+        "role": "tertiary",
+        "displayName": "Ámbar de día",
+        "canonical": "#86570a",
+        "purpose": "--ambar en documentos con tema claro (light-dark(#86570a, #e9c46a)).",
+        "tonalRamp": [
+          "#382b14",
+          "#7b5009",
+          "#b0720d",
+          "#e49411",
+          "#f1ae41",
+          "#f5c67a",
+          "#f9dfb3",
+          "#f8f4ec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "app-title": {
+        "displayName": "app-title",
+        "purpose": "Marca en la cabecera."
+      },
+      "readout": {
+        "displayName": "readout",
+        "purpose": "Cercanía en celda fija."
+      },
+      "status": {
+        "displayName": "status",
+        "purpose": "Estado del detector; texto del botón principal."
+      },
+      "body": {
+        "displayName": "body",
+        "purpose": "Interfaz."
+      },
+      "label": {
+        "displayName": "label",
+        "purpose": "Etiquetas de navegación inferior."
+      },
+      "measure": {
+        "displayName": "measure",
+        "purpose": "Hz, horas, conteos."
+      },
+      "doc-display": {
+        "displayName": "doc-display",
+        "purpose": "h1 de documentos."
+      },
+      "doc-headline": {
+        "displayName": "doc-headline",
+        "purpose": "h2 de documentos."
+      },
+      "doc-body": {
+        "displayName": "doc-body",
+        "purpose": "Prosa de documentos."
+      },
+      "doc-lead": {
+        "displayName": "doc-lead",
+        "purpose": "Entradilla de documentos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lupa",
+        "value": "0 6px 18px rgba(0,0,0,.55)",
+        "purpose": "Sólo la lupa flotante sobre el video."
+      },
+      {
+        "name": "doc-nav-current",
+        "value": "inset 0 -2px 0 var(--menta)",
+        "purpose": "Página actual en la navegación de documentos."
+      },
+      {
+        "name": "doc-panel-pick",
+        "value": "inset 0 0 0 1px var(--verde)",
+        "purpose": "Panel elegido en documentos."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-controls",
+        "value": ".15s ease-out",
+        "purpose": "Fondo, borde y color de botones."
+      },
+      {
+        "name": "ease-meter",
+        "value": "width .15s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Barra de cercanía."
+      },
+      {
+        "name": "dim-secondary",
+        "value": "opacity .3s ease-out (a .55)",
+        "purpose": "Atenuar lo secundario al detectar."
+      },
+      {
+        "name": "nav-pill",
+        "value": "background-color .2s ease-out",
+        "purpose": "Pastilla de pestaña."
+      },
+      {
+        "name": "malla-cierre",
+        "value": "radio × (1 − 0.08·(0.5+0.5·sin(t/180ms)))",
+        "purpose": "Pulso de cierre de la celda hexagonal en cámara."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition:none",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "app-wide",
+        "value": "720px"
+      },
+      {
+        "name": "doc-stack",
+        "value": "600px"
+      },
+      {
+        "name": "doc-modes",
+        "value": "760px"
+      },
+      {
+        "name": "doc-tiers",
+        "value": "860px"
+      }
+    ],
+    "malla": {
+      "tile": "24px × 13.86px",
+      "svgPath": "M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8",
+      "strokeOpacity": {
+        "app": 0.22,
+        "docs": 0.3,
+        "docs-footer-light": 0.35
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Escuchar: ancho, abajo, al pulgar.",
+      "html": "<button class=\"ds-primary\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Escuchar</button>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-primary{font:700 17px/1.2 var(--ui);color:var(--tul);width:100%;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--menta-fondo);border:1.5px solid var(--menta);border-radius:12px;cursor:pointer;transition:background-color .15s ease-out}.ds-primary svg{color:var(--menta)}.ds-primary:hover{background:#244a3e}.ds-primary:active{background:#2a5547}.ds-primary:focus-visible{outline:2px solid var(--menta);outline-offset:2px}"
+    },
+    {
+      "name": "Botón principal detener",
+      "kind": "button",
+      "refersTo": "button-primary-stop",
+      "description": "Estado Detener del botón principal.",
+      "html": "<button class=\"ds-primary-stop\">Detener</button>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-primary-stop{font:700 17px/1.2 var(--ui);color:var(--tul);width:100%;min-height:56px;background:var(--noche-2);border:1.5px solid var(--hilo-2);border-radius:12px;cursor:pointer}.ds-primary-stop:hover{background:var(--noche-3)}.ds-primary-stop:active{background:var(--hilo)}.ds-primary-stop:focus-visible{outline:2px solid var(--menta);outline-offset:2px}"
+    },
+    {
+      "name": "Botón",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Acción secundaria neutra.",
+      "html": "<button class=\"ds-btn\">Barrido 360°</button> <button class=\"ds-btn\" aria-pressed=\"true\">Linterna</button>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-btn{font:600 16px/1.2 var(--ui);color:var(--tul);min-height:48px;padding:0 16px;background:var(--noche-2);border:1px solid var(--hilo-2);border-radius:8px;cursor:pointer;transition:background-color .15s ease-out,border-color .15s ease-out}.ds-btn:hover{background:var(--noche-3)}.ds-btn:active{background:var(--hilo)}.ds-btn:focus-visible{outline:2px solid var(--menta);outline-offset:2px}.ds-btn[aria-pressed=true]{background:var(--menta-tinte);border-color:var(--menta)}"
+    },
+    {
+      "name": "Segmentado",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Elección de banda o modo.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Todas<small>250–1000 Hz</small></button><button role=\"radio\" aria-checked=\"false\">Aedes<small>400–700 Hz</small></button><button role=\"radio\" aria-checked=\"false\">Culex<small>250–500 Hz</small></button></div>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--noche-2);border:1px solid var(--hilo);border-radius:8px}.ds-seg button{font:600 15px/1.2 var(--ui);color:var(--tul-2);border:1px solid transparent;background:none;min-height:46px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}.ds-seg small{font:400 12px/1.2 var(--mono);color:var(--tul-3)}.ds-seg button:hover{background:var(--noche-3)}.ds-seg button:focus-visible{outline:2px solid var(--menta);outline-offset:2px}.ds-seg button[aria-checked=true]{background:var(--noche-3);border-color:var(--hilo-2);color:var(--tul)}.ds-seg button[aria-checked=true] small{color:var(--menta)}"
+    },
+    {
+      "name": "Lectura de cercanía",
+      "kind": "custom",
+      "refersTo": "readout-cell",
+      "description": "Cifra en celda fija; coral en detección.",
+      "html": "<div class=\"ds-readout ds-hot\"><div class=\"ds-num\">72</div><div><div class=\"ds-st\">Zumbido cerca</div><div class=\"ds-sub\"><span class=\"ds-m\">512 Hz</span> · Aedes probable</div></div><div class=\"ds-meter\"><i style=\"width:72%\"></i></div></div>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-readout{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;font-family:var(--ui);color:var(--tul);background:var(--noche);padding:12px}.ds-num{font:700 50px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;width:calc(3ch + 26px);padding:10px 12px;text-align:right;background:var(--noche-2);border:1px solid var(--hilo);border-radius:8px}.ds-hot .ds-num{color:var(--coral);border-color:var(--coral)}.ds-st{font-weight:700;font-size:18px;line-height:1.25}.ds-hot .ds-st{color:var(--coral)}.ds-sub{color:var(--tul-2);font-size:14px;margin-top:2px}.ds-m{font-family:var(--mono);font-size:13.5px}.ds-meter{grid-column:1/-1;margin-top:12px;height:8px;border-radius:4px;background:var(--noche-3);overflow:hidden}.ds-meter i{display:block;height:100%;border-radius:4px;background:var(--menta);transition:width .15s cubic-bezier(.16,1,.3,1)}.ds-hot .ds-meter i{background:var(--coral)}"
+    },
+    {
+      "name": "Cabecera con dobladillo de malla",
+      "kind": "nav",
+      "refersTo": "app-title",
+      "description": "Marca y dobladillo de malla de 14px.",
+      "html": "<header class=\"ds-head\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 64 64\"><path d=\"M18 6h28l14 26-14 26H18L4 32z\" fill=\"#1d3d33\" stroke=\"#86d1ad\" stroke-width=\"4\" stroke-linejoin=\"round\"/><ellipse cx=\"32\" cy=\"34\" rx=\"3.6\" ry=\"8\" fill=\"#ff7f61\"/></svg><h1>Cazamosquitos</h1></header>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-head{display:flex;align-items:center;gap:10px;padding:12px 16px 26px;background:var(--noche-2);color:var(--tul);position:relative}.ds-head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--malla) 0 0/24px 13.86px;border-top:1px solid var(--hilo)}.ds-head h1{font:800 20px/1 var(--ui);letter-spacing:-.01em;margin:0}"
+    },
+    {
+      "name": "Navegación inferior",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Cuatro pestañas; elegida con pastilla menta.",
+      "html": "<nav class=\"ds-nav\"><button aria-selected=\"true\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg></span>Escuchar</button><button aria-selected=\"false\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg></span>Cámara</button><button aria-selected=\"false\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg><b class=\"ds-badge\">2</b></span>Registro</button><button aria-selected=\"false\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg></span>Consejos</button></nav>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hilo);background:var(--noche-2);padding:6px}.ds-nav button{font:600 12px/1.2 var(--ui);color:var(--tul-3);border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:8px;cursor:pointer}.ds-nav button:hover{color:var(--tul-2)}.ds-nav button:focus-visible{outline:2px solid var(--menta);outline-offset:2px}.ds-pill{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background-color .2s ease-out}.ds-nav button[aria-selected=true]{color:var(--tul)}.ds-nav button[aria-selected=true] .ds-pill{background:var(--menta-tinte);color:var(--menta)}.ds-badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:var(--noche);font:700 11px/18px var(--mono)}"
+    },
+    {
+      "name": "Fila del registro",
+      "kind": "card",
+      "refersTo": "instrument-frame",
+      "description": "Hallazgo con icono hexagonal y hora en mono.",
+      "html": "<ol class=\"ds-log\"><li><span class=\"ds-ic ds-land\">●</span><span class=\"ds-tx\">Mosquito posado<time>23:41 · pared norte</time></span></li><li><span class=\"ds-ic\">♪</span><span class=\"ds-tx\">Zumbido 512 Hz<time>23:38</time></span></li></ol>",
+      "css": ":host{--noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;--tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--menta-fondo:#1d3d33;--menta-tinte:rgba(134,209,173,.14);--coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,monospace;--malla:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")} .ds-log{list-style:none;margin:0;padding:0;border-top:1px solid var(--hilo);background:var(--noche);color:var(--tul);font-family:var(--ui)}.ds-log li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hilo)}.ds-ic{width:36px;height:36px;display:grid;place-items:center;color:var(--menta);background:var(--menta-tinte);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}.ds-land{background:var(--coral-tinte);color:var(--coral)}.ds-tx{font-size:15px}.ds-log time{display:block;color:var(--tul-3);font:13px var(--mono)}"
+    },
+    {
+      "name": "Panel de documento",
+      "kind": "card",
+      "refersTo": "doc-panel",
+      "description": "Bloque de lectura en lino; elegido con verde.",
+      "html": "<div class=\"ds-panel ds-pick\"><h3>Nivel recomendado</h3><p>US$510 con cámara fija y láser clase 1–2.</p><span class=\"ds-tag\">Elegido</span></div>",
+      "css": ":host{--panel:#e7eee8;--linea:#c9d6cd;--tinta:#13201c;--verde:#22614b;--ui:'Atkinson Hyperlegible Next',system-ui,sans-serif} .ds-panel{background:var(--panel);color:var(--tinta);border:1px solid var(--linea);border-radius:12px;padding:18px;font:17px/1.6 var(--ui)}.ds-pick{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}.ds-panel h3{font:700 18px/1.3 var(--ui);margin:0 0 6px}.ds-panel p{font-size:15.5px;margin:0 0 8px}.ds-tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--verde)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Mosquitero",
+    "overview": "La app es un mosquitero que se cierra sobre el mosquito. La noche se ve a través del tul: fondo verde noche, superficies y líneas como hilos verdes oscuros, texto color tul pálido. La malla hexagonal del tul no es decoración: es la cuadrícula con que se ubica. Aparece como dobladillo bajo la cabecera, como margen del estado vacío, como la celda que se cierra sobre la mota en la cámara y como los paños del mosquitero vistos desde abajo en el Barrido 360°.\n\nEl color es plano y semántico. Menta es el sistema (activo, escuchando, foco); coral es únicamente el mosquito detectado; ámbar es calibrar y precaución. Las cifras cambian dentro de celdas fijas, como en un tablero de estación, y al detectar, lo secundario se atenúa para que lo único vivo sea el hallazgo. Los documentos (`propuesta.html`, `agente.html`) son el mismo tul de día: lino claro con tinta verde, con la noche reservada para el marco y las bandas de datos.\n\nSe rechaza la app nocturna genérica de fondo negro con un acento neón y la mira táctica: nada de retículas, brillos, degradados ni rojo de alarma.",
+    "keyCharacteristics": [
+      "Verde noche (no negro) con hilos verdes como bordes; color plano sin brillos.",
+      "Tres acentos con un solo significado cada uno: menta sistema, coral mosquito, ámbar calibrar/precaución.",
+      "Malla hexagonal (tesela 24 × 13,86 px) como firma recurrente del mundo.",
+      "Atkinson Hyperlegible Next para leer, Atkinson Hyperlegible Mono sólo para medidas.",
+      "Un pulgar, poca luz: objetivos de 48–56 px y botón principal ancho abajo."
+    ],
+    "rules": [
+      {
+        "name": "The Coral Es el Mosquito Rule",
+        "body": "Coral marca un mosquito detectado y nada más: ni errores, ni borrar, ni alertas. El botón de borrar el registro es neutro (`.danger` con borde hilo-2).",
+        "section": "colors"
+      },
+      {
+        "name": "The Color Plano Rule",
+        "body": "Sin degradados ni brillos en el mundo; las profundidades salen de saltar entre noche, noche-2 y noche-3.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Mide Rule",
+        "body": "La mono aparece sólo donde hay una medida; nunca en títulos, etiquetas ni prosa.",
+        "section": "typography"
+      },
+      {
+        "name": "The Malla Firma Rule",
+        "body": "La malla hexagonal aparece en lugares fijos: dobladillo de 14px bajo la cabecera (app y documentos) con hilo de 1px encima, dobladillo sobre el pie de los documentos, margen del estado vacío del instrumento (inset 14% 7% tapado con noche), la celda coral con sus 6 vecinas menta en la cámara, los 12 paños del barrido y los iconos del registro. No se usa como textura de fondo general.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** usar menta (#86d1ad) para todo lo que es el sistema: activo, escuchando, foco, pestaña elegida.",
+      "**Do** reservar coral (#ff7f61; #b3412a de día) al mosquito detectado.",
+      "**Do** usar ámbar (#e9c46a; #86570a de día) para calibrar y para precauciones, como la seguridad del láser.",
+      "**Do** mostrar medidas en Atkinson Hyperlegible Mono con `tabular-nums` dentro de celdas de ancho fijo.",
+      "**Do** colocar la malla en sus lugares fijos con la tesela de 24 × 13,86 px y dobladillos de 14px.",
+      "**Do** mantener objetivos táctiles de 48px (56px para el principal y la navegación) y respetar `prefers-reduced-motion`.",
+      "**Do** atenuar lo secundario a .55 cuando hay detección, para que el hallazgo sea lo único vivo."
+    ],
+    "donts": [
+      "**Don't** usar coral para errores, borrar o advertencias.",
+      "**Don't** usar fondo negro puro con acento neón, retículas de mira ni brillos; el fondo es verde noche #0c1412.",
+      "**Don't** usar degradados ni sombras de elevación en superficies; la única sombra es la de la lupa.",
+      "**Don't** poner la mono en títulos, etiquetas o prosa.",
+      "**Don't** extender la malla como textura de fondo general de pantallas o documentos.",
+      "**Don't** dejar que una cifra cambiante mueva el diseño: siempre va en su celda fija."
+    ]
+  }
+}

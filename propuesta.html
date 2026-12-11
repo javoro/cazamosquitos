@@ -6,74 +6,48 @@
 <title>Cazamosquitos: propuesta</title>
 <meta name="claude:search" content="Propuesta para una app de celular que localiza mosquitos en una habitación. Compara alternativas existentes (apps acústicas, repelentes ultrasónicos, dispositivos con láser) y plantea una app con tres modos: oído, cámara y vigilancia. Incluye una gráfica de frecuencias de batido de alas y un plan por fases.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="doc.css">
 <style>
-/* VOICE  documento de propuesta: conclusión primero, sobrio, con datos
-   IDEA   la ficha de campo de un entomólogo: rango de frecuencias como regla impresa
-   PICTURE regla de frecuencias 0–1000 Hz con las bandas de cada especie y los ruidos que hay que descartar
-   COLOUR blanco / ciruela noche, tinta, rojo sangre de acento, lila de apoyo
-   TYPE   Archivo 800 + Inter
-   LAYOUT título y conclusión arriba, regla a todo el ancho, luego secciones a una columna con tablas */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121d);--ink:light-dark(#1a1522,#f3eee6);--dim:light-dark(#5d536b,#b4a9c2);--line:light-dark(#e3dcea,#3a3147);--panel:light-dark(#f6f2fa,#211b2b);--red:light-dark(#d4242b,#ff5a5a);--lil:light-dark(#6a4fe0,#a993ff);--band:light-dark(#16121d,#0d0a12)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1000px;margin:0 auto;padding:0 max(5vw,16px)}
-h1{font:800 clamp(32px,5.4vw,50px)/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-h2{font:800 26px/1.15 Archivo,system-ui,sans-serif;letter-spacing:-.01em;margin:44px 0 10px;text-wrap:balance}
-h3{font:600 17px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px}
-p{max-width:68ch;margin:0 0 12px}
-.lead{font-size:19px;max-width:62ch}
-.top{padding-top:clamp(28px,5vw,56px)}
-.ruler{background:var(--band);color:#f3eee6;margin-top:28px;padding:28px 0 22px}
-.ruler h2{color:#f3eee6;margin:0 0 4px;font-size:21px}
-.ruler p{color:#b4a9c2;font-size:14px;margin:0 0 18px}
-.rows{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);gap:9px 14px;align-items:center}
-.rows .n{font-size:14px;line-height:1.25;color:#f3eee6}
-.rows .n small{display:block;color:#b4a9c2;font-size:13px}
-.track{position:relative;height:22px;border-radius:4px;background:repeating-linear-gradient(90deg,#2b2336 0 1px,transparent 1px 10%)}
-.seg{position:absolute;top:3px;bottom:3px;border-radius:3px}
-.seg.m{background:#ff5a5a}.seg.n{background:#5a4a70}.seg.z{background:rgba(169,147,255,.22);top:0;bottom:0;border:1px dashed #a993ff}
-.axis{position:relative;height:20px;font-size:13px;color:#b4a9c2;grid-column:2}
+/* propuesta.html: lo propio de esta página. El mundo está en doc.css.
+   La regla de frecuencias vive en la banda de noche, con los mismos colores que la cascada de la app. */
+.rows{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr);gap:9px 14px;align-items:center}
+.rows .n{font-size:14.5px;line-height:1.25;color:var(--tul)}
+.rows .n small{display:block;color:var(--tul-2);font-size:13px}
+.track{position:relative;height:22px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--hilo) 0 1px,transparent 1px 10%)}
+.seg{position:absolute;top:4px;bottom:4px;border-radius:2px}
+.seg.m{background:var(--coral-n)}.seg.n{background:var(--hilo-2)}.seg.z{background:rgba(134,209,173,.12);top:0;bottom:0;border:1px dashed var(--menta)}
+.axis{position:relative;height:20px;font:13px var(--mono);color:var(--tul-2);grid-column:2}
 .axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#b4a9c2;margin-top:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--tul-2);margin-top:16px}
 .key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.tw{overflow-x:auto;margin:10px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--dim);font-size:14px}
-td b{font-weight:600}
-.v{white-space:nowrap;font-weight:600}
-.v.y{color:var(--lil)}.v.no{color:var(--red)}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
-.mode{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.mode h3{margin-top:0;font:800 20px/1.1 Archivo,system-ui,sans-serif}
-.mode p{font-size:15px;margin:6px 0}
-.mode .lim{color:var(--dim)}
-ol.ph{padding-left:22px}ol.ph li{margin-bottom:10px;max-width:68ch}
-.ok{color:var(--lil);font-weight:600}
-code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-.src{font-size:14px;color:var(--dim)}.src a{color:var(--dim)}
-a{color:var(--lil)}
-footer{margin:48px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
+.modes h3{font-size:20px}
+.modes .lim{color:var(--tinta-2)}
+ol.ph{padding-left:22px}ol.ph li{margin-bottom:10px;max-width:68ch}ol.ph li::marker{font-weight:700;color:var(--verde)}
+.ok{color:var(--verde);font-weight:700}
 @media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.rows{grid-template-columns:minmax(0,1fr)}.rows .n{margin-top:6px}.axis{grid-column:1}
-table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;gap:12px}.stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--dim);font-size:13px}}
+@media(max-width:600px){.rows{grid-template-columns:minmax(0,1fr)}.rows .n{margin-top:6px}.axis{grid-column:1}}
 </style>
 </head>
 <body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 6h28l14 26-14 26H18L4 32z" fill="#1d3d33" stroke="#86d1ad" stroke-width="3" stroke-linejoin="round"/><path d="M4 32h14m28 0h14M18 6l9 13m19-13-9 13M18 58l9-13m19 13-9-13" stroke="#86d1ad" stroke-opacity=".45" stroke-width="2"/><ellipse cx="32" cy="34" rx="3.6" ry="8" fill="#ff7f61"/><path d="M29.5 28 21 21m13.5 7L43 21" stroke="#e2ebe6" stroke-width="2.6" stroke-linecap="round"/></svg>Cazamosquitos</a>
+  <nav aria-label="Documentos"><a href="./">App</a><a href="propuesta.html" aria-current="page">Propuesta</a><a href="agente.html">Agente</a><a href="componentes.html">Componentes</a></nav>
+</div></header>
 <div class="wrap top">
   <h1>El celular puede oír y ver al mosquito: la app debe usar las dos cosas</h1>
   <p class="lead">Propuesta: una app web instalable (PWA) con tres modos. <b>Escuchar</b> detecta el zumbido del batido de alas y te guía como «frío / caliente». <b>Cámara</b> marca motas oscuras en paredes y techo. <b>Vigilar</b> deja el celular fijo y avisa cuando algo pequeño se posa. El prototipo ya existe y pasó pruebas con señales sintéticas; falta probarlo con mosquitos reales.</p>
 </div>
 
-<section class="ruler" aria-label="Frecuencias del zumbido">
+<section class="night" aria-label="Frecuencias del zumbido">
   <div class="wrap">
     <h2>El zumbido cae en una franja que el micrófono capta bien</h2>
     <p>Frecuencia fundamental del batido de alas de hembras (las que pican) frente a los sonidos que la app debe descartar. Rangos aproximados según la literatura; escala 0–1000 Hz.</p>
     <div class="rows" id="rows"></div>
-    <div class="key"><span><i style="background:#ff5a5a"></i>Mosquito hembra</span><span><i style="background:#5a4a70"></i>Ruido a descartar</span><span><i style="background:rgba(169,147,255,.4);border:1px dashed #a993ff"></i>Banda que escucha la app</span></div>
+    <div class="key"><span><i style="background:var(--coral-n)"></i>Mosquito hembra</span><span><i style="background:var(--hilo-2)"></i>Ruido a descartar</span><span><i style="background:rgba(134,209,173,.12);border:1px dashed var(--menta)"></i>Banda que escucha la app</span></div>
   </div>
 </section>
 
@@ -97,14 +71,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <h2>Tres modos que se complementan</h2>
   <p>El micrófono confirma que hay un mosquito y te acerca; la cámara lo encuentra cuando se posa, que es cuando se le puede matar.</p>
   <div class="modes">
-    <div class="mode"><h3>Escuchar</h3>
+    <div class="panel"><h3>Escuchar</h3>
       <p>Mide 3 s el ruido del cuarto y luego busca un tono estable entre 250 y 1000 Hz con su armónico al doble. Muestra un espectrograma en vivo y un número de 0 a 100 que sube al acercarte; el celular vibra más rápido.</p>
       <p><b>Barrido 360°:</b> con el celular al pecho giras sobre ti mismo; tu cuerpo tapa el sonido de atrás y la brújula registra de dónde llega más fuerte.</p>
       <p class="lim">Límite: alcance de alrededor de 1 m en silencio total. Ventiladores y aire acondicionado lo tapan.</p></div>
-    <div class="mode"><h3>Cámara</h3>
+    <div class="panel"><h3>Cámara</h3>
       <p>Con la linterna en ángulo rasante, analiza la imagen 12 veces por segundo y marca manchas oscuras de pocos píxeles que persisten. Una lupa amplía el candidato para confirmar antes del golpe.</p>
       <p class="lim">Límite: paredes claras y lisas. Texturas, manchas y paredes oscuras dan falsos positivos (se pueden ignorar con un toque).</p></div>
-    <div class="mode"><h3>Vigilar</h3>
+    <div class="panel"><h3>Vigilar</h3>
       <p>El celular queda fijo mirando una pared o techo claro junto a la cama. Aprende la escena y avisa con vibración, hora y foto cuando algo pequeño aparece y se queda quieto. Es la idea de Bzigo sin comprar nada.</p>
       <p class="lim">Límite: necesita algo de luz; un cambio brusco de luz obliga a reaprender la escena.</p></div>
   </div>
@@ -121,8 +95,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <li><b>Accesorio opcional.</b> Puntero láser de clase 1 controlado por Bluetooth que marque al mosquito que ve la cámara en modo Vigilar.</li>
   </ol>
 
-  <h2>Cómo probarla en tu celular</h2>
-  <p>El navegador sólo da acceso a micrófono y cámara desde una dirección <code>https://</code>. La carpeta <code>cazamosquitos</code> (index.html, manifest.json, sw.js, icon.svg) se sube tal cual a GitHub Pages, Netlify o Cloudflare Pages; luego abres el enlace en el celular y eliges «Agregar a la pantalla de inicio». Esta página de propuesta no puede ejecutarla porque aquí el visor bloquea micrófono y cámara.</p>
+  <h2>Cómo usarla en tu celular</h2>
+  <p>La app está publicada en <a href="./">javoro.github.io/cazamosquitos</a>. El navegador sólo da acceso a micrófono y cámara desde una dirección <code>https://</code>, y GitHub Pages la sirve así. Ábrela en el celular y elige «Agregar a la pantalla de inicio» para instalarla; después funciona sin conexión.</p>
 
   <footer class="src">
     <p>Fuentes: <a href="https://elifesciences.org/articles/27854">Mukundarajan et al., eLife 2017 (Abuzz)</a> · <a href="https://eng.ox.ac.uk/case-studies/mosquito-detecting-app">HumBug, Universidad de Oxford</a> · <a href="https://arxiv.org/abs/2306.10091">Detección acústica de Ae. aegypti, arXiv 2023</a> · <a href="https://apps.apple.com/th/app/id6760962634">MosquitoRadar Plus</a> · <a href="https://en.wikipedia.org/wiki/Bzigo">Bzigo</a>, <a href="https://newatlas.com/around-the-home/bzigo-iris-mosquito-tracker/?amp=true">New Atlas</a> · Frecuencias: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8113239">PMC8113239</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5850351">PMC5850351</a>, <a href="https://www.nature.com/articles/s41598-024-54233-3">Nature Sci. Rep. 2024</a>.</p>
@@ -144,8 +118,9 @@ const pct = f => (f / 1000 * 100).toFixed(1) + '%';
 const zone = `<div class="seg z" style="left:${pct(250)};width:${pct(750)}"></div>`;
 document.getElementById('rows').innerHTML = rows.map(([n, s, a, b, k]) =>
   `<div class="n">${n}<small>${s}</small></div><div class="track">${zone}<div class="seg ${k}" style="left:${pct(a)};width:${pct(b - a)}" title="${a}–${b} Hz"></div></div>`
-).join('') + `<div class="axis">${[0, 200, 400, 600, 800, 1000].map(f => `<span style="left:${pct(f)}">${f}${f === 1000 ? ' Hz' : ''}</span>`).join('')}</div>`;
+).join('') + `<div class="axis">${[0, 250, 500, 750, 1000].map(f => `<span style="left:${pct(f)}">${f}${f === 1000 ? ' Hz' : ''}</span>`).join('')}</div>`;
 }
+document.querySelectorAll('table.stack').forEach(t => { const h = [...t.querySelectorAll('thead th')].map(x => x.textContent); t.querySelectorAll('tbody tr').forEach(r => [...r.cells].forEach((c, i) => c.dataset.l ??= h[i])); });
 </script>
 </body>
 </html>

@@ -1,0 +1,107 @@
+/* Cazamosquitos · componentes del mundo Mosquitero.
+   Sólo tokens (sistema/tokens.css): ningún color, tamaño de toque ni radio escrito a mano.
+   Los estados se pueden forzar con .is-hover, .is-active, .is-focus para documentarlos. */
+
+/* ---------- botón ---------- */
+.cm-btn{font:var(--primitive-fontWeight-semibold) var(--primitive-fontSize-16)/1.2 var(--font-body);color:var(--button-fg);background:var(--button-bg);border:1px solid var(--button-border);border-radius:var(--button-radius);min-height:var(--button-height);padding:0 var(--primitive-space-4);display:inline-flex;align-items:center;justify-content:center;gap:var(--primitive-space-2);cursor:pointer;transition:background-color var(--motion-fast) ease-out,border-color var(--motion-fast) ease-out}
+.cm-btn svg{flex:none}
+.cm-btn:hover,.cm-btn.is-hover{background:var(--button-bg-hover)}
+.cm-btn:active,.cm-btn.is-active{background:var(--button-bg-active)}
+.cm-btn:focus-visible,.cm-btn.is-focus{outline:2px solid var(--button-focus);outline-offset:2px}
+.cm-btn:disabled{opacity:.55;cursor:progress}
+.cm-btn[aria-pressed=true]{background:var(--button-pressed-bg);border-color:var(--button-pressed-border)}
+
+/* botón principal: la acción del pulgar */
+.cm-btn--primary{width:100%;min-height:var(--primary-height);border-radius:var(--primary-radius);font-size:var(--primitive-fontSize-17);font-weight:var(--primitive-fontWeight-bold);background:var(--primary-bg);border:1.5px solid var(--primary-border);color:var(--primary-fg)}
+.cm-btn--primary svg{color:var(--primary-icon)}
+.cm-btn--primary:hover,.cm-btn--primary.is-hover{background:var(--primary-bg-hover)}
+.cm-btn--primary:active,.cm-btn--primary.is-active{background:var(--primary-bg-active)}
+.cm-btn--stop{background:var(--primary-stop-bg);border-color:var(--primary-stop-border)}
+.cm-btn--stop svg{color:var(--primary-stop-icon)}
+.cm-btn--stop:hover,.cm-btn--stop.is-hover{background:var(--button-bg-hover)}
+
+/* ---------- control segmentado ---------- */
+.cm-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--seg-track);border:1px solid var(--seg-border);border-radius:var(--primitive-radius-md)}
+.cm-seg button{font:var(--primitive-fontWeight-semibold) var(--primitive-fontSize-15)/1.2 var(--font-body);border:1px solid transparent;background:none;min-height:var(--button-height);border-radius:var(--primitive-radius-sm);color:var(--seg-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0 var(--primitive-space-2)}
+.cm-seg small{font:var(--primitive-fontWeight-regular) var(--primitive-fontSize-12)/1.2 var(--font-body);color:var(--seg-hint)}
+.cm-seg small.m{font-family:var(--font-measure)}
+.cm-seg button[aria-checked=true]{background:var(--seg-on-bg);border-color:var(--seg-on-border);color:var(--seg-on-fg)}
+.cm-seg button[aria-checked=true] small{color:var(--seg-on-hint)}
+.cm-seg button:focus-visible,.cm-seg button.is-focus{outline:2px solid var(--button-focus);outline-offset:1px}
+
+/* ---------- lectura: celda fija + medidor ---------- */
+.cm-readout{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--primitive-space-4);align-items:center;color:var(--color-text);font-family:var(--font-body)}
+.cm-num{font:var(--primitive-fontWeight-bold) var(--readout-size)/1 var(--font-measure);letter-spacing:-.04em;font-variant-numeric:tabular-nums;width:calc(3ch + 2 * var(--primitive-space-3) + 2px);padding:var(--primitive-space-2) var(--primitive-space-3);text-align:right;color:var(--readout-num);background:var(--readout-cell-bg);border:1px solid var(--readout-cell-border);border-radius:var(--primitive-radius-md)}
+.cm-num.idle{color:var(--readout-num-idle)}
+.cm-readout.hot .cm-num{color:var(--readout-num-hot);border-color:var(--readout-cell-border-hot)}
+.cm-st{font-weight:var(--primitive-fontWeight-bold);font-size:var(--primitive-fontSize-18);line-height:1.25}
+.cm-readout.hot .cm-st{color:var(--color-detect)}
+.cm-sub{color:var(--color-text-dim);font-size:var(--primitive-fontSize-14);margin-top:2px}
+.cm-sub .m{font-family:var(--font-measure)}
+.cm-meter{grid-column:1/-1;margin-top:var(--primitive-space-3)}
+.cm-meter .track{height:var(--meter-height);border-radius:var(--primitive-radius-sm);background:var(--meter-track);overflow:hidden}
+.cm-meter i{display:block;height:100%;border-radius:var(--primitive-radius-sm);background:var(--meter-fill);transition:width var(--motion-fast) var(--motion-ease)}
+.cm-readout.hot .cm-meter i{background:var(--meter-fill-hot)}
+.cm-meter .ends{display:flex;justify-content:space-between;font-size:var(--primitive-fontSize-13);color:var(--color-text-mute);margin-top:var(--primitive-space-1)}
+
+/* ---------- malla del mosquitero ---------- */
+.cm-mesh{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");background-size:var(--mesh-tile-w) var(--mesh-tile-h)}
+.cm-hem{height:var(--mesh-hem);border-top:1px solid var(--color-line)}
+
+/* panel de instrumento con estado vacío: la malla queda como margen */
+.cm-fig{position:relative;background-color:var(--color-bg);border:1px solid var(--color-line);border-radius:var(--panel-radius);overflow:hidden;color:var(--color-text);font-family:var(--font-body)}
+.cm-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--primitive-space-2);padding:var(--primitive-space-5);text-align:center}
+.cm-empty::before{content:"";position:absolute;inset:14% 7%;background:var(--color-bg)}
+.cm-empty>*{position:relative}
+.cm-empty svg{color:var(--color-accent)}
+.cm-empty p{margin:0;color:var(--color-text-dim);font-size:var(--primitive-fontSize-15);max-width:30ch}
+.cm-empty.cal svg{color:var(--calibrate-bar)}
+.cm-empty .bar{width:min(220px,70%);height:6px;border-radius:3px;background:var(--color-surface-raised);overflow:hidden;margin-top:var(--primitive-space-2)}
+.cm-empty .bar i{display:block;height:100%;background:var(--calibrate-bar)}
+
+/* ---------- desplegable de ayuda ---------- */
+.cm-details{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);color:var(--color-text);font-family:var(--font-body)}
+.cm-details summary{cursor:pointer;font-weight:var(--primitive-fontWeight-semibold);font-size:var(--primitive-fontSize-15);min-height:var(--button-height);display:flex;align-items:center;gap:var(--primitive-space-2);padding:0 var(--primitive-space-4);list-style:none}
+.cm-details summary::-webkit-details-marker{display:none}
+.cm-details summary svg{color:var(--color-text-mute);margin-left:auto;transition:transform var(--motion-base) ease-out}
+.cm-details[open] summary svg{transform:rotate(180deg)}
+.cm-details summary:focus-visible{outline:2px solid var(--button-focus);outline-offset:-2px;border-radius:var(--panel-radius)}
+.cm-details>div{padding:0 var(--primitive-space-4) var(--primitive-space-4);color:var(--color-text-dim);font-size:var(--primitive-fontSize-15)}
+.cm-details ol{margin:0;padding-left:1.2em}
+.cm-details li::marker{color:var(--color-accent);font-weight:var(--primitive-fontWeight-bold)}
+
+/* ---------- navegación inferior ---------- */
+.cm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--nav-border);background:var(--nav-bg);padding:6px;font-family:var(--font-body)}
+.cm-nav button{border:0;background:none;min-height:var(--primary-height);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--primitive-fontSize-12);font-weight:var(--primitive-fontWeight-semibold);color:var(--nav-fg);cursor:pointer;font-family:inherit}
+.cm-nav button:hover{color:var(--color-text-dim)}
+.cm-nav .pill{position:relative;display:grid;place-items:center;width:var(--primary-height);height:var(--nav-pill-height);border-radius:var(--nav-pill-radius)}
+.cm-nav button[aria-selected=true]{color:var(--nav-fg-on)}
+.cm-nav button[aria-selected=true] .pill{background:var(--nav-pill-on);color:var(--nav-icon-on)}
+.cm-nav .badge{position:absolute;top:-3px;right:6px;min-width:var(--nav-badge-size);height:var(--nav-badge-size);padding:0 5px;border-radius:var(--primitive-radius-full);background:var(--nav-badge-bg);color:var(--nav-badge-fg);font:var(--primitive-fontWeight-bold) 11px/var(--nav-badge-size) var(--font-measure)}
+
+/* ---------- fila de registro ---------- */
+.cm-log{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-line);color:var(--color-text);font-family:var(--font-body)}
+.cm-log li{display:grid;grid-template-columns:var(--log-icon) minmax(0,1fr) auto;gap:var(--primitive-space-3);align-items:center;padding:var(--primitive-space-3) 0;border-bottom:1px solid var(--color-line)}
+.cm-log .ic{width:var(--log-icon);height:var(--log-icon);display:grid;place-items:center;color:var(--color-accent);background:var(--color-accent-fill);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.cm-log .ic.land{color:var(--color-detect);background:var(--color-surface-raised)}
+.cm-log .tx{font-size:var(--primitive-fontSize-15)}
+.cm-log time{display:block;color:var(--color-text-mute);font:var(--primitive-fontSize-13) var(--font-measure)}
+.cm-log .shot{width:var(--log-shot);height:var(--log-shot);border-radius:var(--primitive-radius-md);border:1px solid var(--color-line-strong)}
+
+/* ---------- etiquetas y tabla de documento ---------- */
+.cm-tag{display:inline-block;font:var(--primitive-fontWeight-bold) var(--primitive-fontSize-13)/1.5 var(--font-body);padding:0 8px;border-radius:var(--primitive-radius-full);border:1px solid currentColor;white-space:nowrap}
+.cm-tag.ok{color:var(--tag-ok)}.cm-tag.no{color:var(--tag-no)}.cm-tag.mid{color:var(--tag-mid);border-style:dashed}
+.cm-table{border-collapse:collapse;width:100%;font:var(--primitive-fontSize-15)/1.5 var(--font-body);color:var(--color-text)}
+.cm-table th,.cm-table td{text-align:left;vertical-align:top;padding:var(--table-cell-pad) var(--primitive-space-3) var(--table-cell-pad) 0;border-bottom:1px solid var(--table-row-rule)}
+.cm-table thead th{font-weight:var(--primitive-fontWeight-bold);color:var(--color-text-dim);font-size:var(--primitive-fontSize-14);border-bottom:2px solid var(--table-head-rule)}
+.cm-table td.n{text-align:right;font:var(--primitive-fontSize-14) var(--font-measure);white-space:nowrap}
+
+/* ---------- panel de documento y caja de seguridad ---------- */
+.cm-panel{background:var(--panel-bg);border:1px solid var(--panel-border);border-radius:var(--panel-radius);padding:var(--panel-pad);color:var(--color-text);font-family:var(--font-body)}
+.cm-panel.pick{border-color:var(--panel-pick-border);box-shadow:inset 0 0 0 1px var(--panel-pick-border)}
+.cm-panel .big{font:var(--primitive-fontWeight-bold) var(--tier-figure)/1.1 var(--font-measure);letter-spacing:-.03em}
+.cm-panel.pick .big{color:var(--color-accent)}
+.cm-safe{border:2px solid var(--safe-border);border-radius:var(--panel-radius);padding:var(--primitive-space-4) var(--panel-pad);color:var(--color-text);font-family:var(--font-body)}
+.cm-safe h4{margin:0 0 6px;color:var(--safe-title)}
+
+@media(prefers-reduced-motion:reduce){.cm-btn,.cm-meter i,.cm-details summary svg{transition:none}}

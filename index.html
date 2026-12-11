@@ -5,146 +5,168 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cazamosquitos</title>
 <meta name="description" content="Localiza mosquitos en una habitación con el micrófono y la cámara del celular.">
-<meta name="theme-color" content="#16121d">
+<meta name="theme-color" content="#121d1a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Cazamosquitos: instrumento de campo nocturno.
-   Modo Operate: la herramienta desaparece en la tarea. Oscuro porque se usa de noche en un cuarto apagado.
-   Una familia (Atkinson Hyperlegible Next: hecha para leerse bien medio dormido y con poca luz) para la UI; Archivo sólo en el nombre y la lectura principal.
-   Rojo = acción principal y detección. Lila = estados tranquilos y datos. */
+/* Cazamosquitos: un mosquitero que se cierra sobre el mosquito.
+   Modo Operate. Oscuro porque se usa de noche en un cuarto apagado: verde noche visto a través del tul.
+   Menta = sistema (activo, escuchando, foco). Coral = sólo el mosquito detectado. Ámbar = calibrar o poca luz.
+   Color plano. Atkinson Hyperlegible Next para la interfaz; Atkinson Hyperlegible Mono para medidas. */
 :root{
-  --bg:#16121d;--surface:#201a2a;--surface-2:#2a2336;--line:#3a3147;--line-2:#4b4060;
-  --ink:#f3eee6;--dim:#b8aec6;--mute:#8e839f;
-  --red:#ff4d4d;--red-fill:#d62f2f;--red-press:#c02626;--red-tint:rgba(255,77,77,.14);
-  --lil:#a993ff;--lil-tint:rgba(169,147,255,.16);--ok:#7fe0b6;
-  --r:14px;--r-sm:10px;
+  --noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;
+  --tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;
+  --menta:#86d1ad;--menta-fondo:#1d3d33;--menta-fondo-2:#244a3e;--menta-fondo-3:#2a5547;--menta-tinte:rgba(134,209,173,.14);
+  --coral:#ff7f61;--coral-tinte:rgba(255,127,97,.15);--ambar:#e9c46a;
+  --malla:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");
+  --ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
+  --r:12px;--r-sm:8px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
-::selection{background:rgba(255,77,77,.35);color:#fff}
-*{scrollbar-color:var(--line-2) transparent;scrollbar-width:thin}
-header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) var(--s4) 10px}
-header h1{font:800 20px/1 Archivo,"Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--s4) var(--s5)}
-h2{font:700 20px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.01em;margin:var(--s2) 0 var(--s3)}
+body{background:var(--noche);color:var(--tul);font:16px/1.5 var(--ui);display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;caret-color:var(--menta)}
+::selection{background:rgba(134,209,173,.32);color:var(--tul)}
+*{scrollbar-color:var(--hilo-2) transparent;scrollbar-width:thin}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) var(--s4) 26px;background:var(--noche-2);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--malla) 0 0/24px 13.86px;border-top:1px solid var(--hilo)}
+header h1{font:800 20px/1 var(--ui);letter-spacing:-.01em;margin:0}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s4) var(--s5)}
+h2{font:700 20px/1.2 var(--ui);margin:var(--s2) 0 var(--s3)}
 .view{display:none;flex-direction:column;gap:var(--s4)}
 .view.on{display:flex}
 .view>*{flex:none}
 
 /* instrumento */
-.fig{position:relative;background:#0d0a12;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig{position:relative;background:var(--noche);border:1px solid var(--hilo);border-radius:var(--r);overflow:hidden}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#wf{height:clamp(200px,34vh,320px)}
+#wf{height:clamp(190px,32vh,300px)}
 #cam{height:clamp(260px,48vh,480px)}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s5);text-align:center;background:#0d0a12}
-.empty svg{color:var(--lil);margin-bottom:var(--s1)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s5);text-align:center;background:var(--noche) var(--malla) center/24px 13.86px}
+.empty::before{content:"";position:absolute;inset:14% 7%;background:var(--noche)}
+.empty>*{position:relative}
+.empty svg{color:var(--menta);margin-bottom:var(--s1)}
 .empty b{font-size:17px}
-.empty p{margin:0;color:var(--dim);font-size:15px;max-width:30ch}
-.empty .bar{width:min(220px,70%);height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:var(--s2)}
-.empty .bar i{display:block;height:100%;width:0;background:var(--lil)}
+.empty p{margin:0;color:var(--tul-2);font-size:15px;max-width:30ch}
+.empty .bar{width:min(220px,70%);height:6px;border-radius:3px;background:var(--noche-3);overflow:hidden;margin-top:var(--s2)}
+.empty .bar i{display:block;height:100%;width:0;background:var(--ambar)}
+#wfCal svg{color:var(--ambar)}
 [hidden]{display:none!important}
 
-/* lectura */
+/* lectura: celdas fijas, las cifras cambian dentro sin mover nada */
 .readout{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s4);align-items:center}
-.num{font:800 56px/1 Archivo,"Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right;transition:color .2s ease-out}
-.num.idle{color:#6f6582}
-.num.hot{color:var(--red)}
-.st{font-weight:600;font-size:18px;line-height:1.25}
-.st.hot{color:var(--red)}
-.sub{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;margin-top:2px}
+.num{font:700 50px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;width:calc(3ch + 26px);padding:10px 12px;text-align:right;color:var(--tul);background:var(--noche-2);border:1px solid var(--hilo);border-radius:var(--r-sm)}
+.readout.hot .num{border-color:var(--coral)}
+.num.idle{color:var(--tul-3)}
+.num.hot{color:var(--coral)}
+.st{font-weight:700;font-size:18px;line-height:1.25}
+.st.hot{color:var(--coral)}
+.sub{color:var(--tul-2);font-size:14px;margin-top:2px}
+.sub .m{font-family:var(--mono);font-size:13.5px}
 .meter{grid-column:1/-1;margin-top:var(--s3)}
-.meter .track{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
-.meter i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--lil),var(--red));transition:width .15s ease-out}
-.meter .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:var(--s1)}
+.meter .track{height:8px;border-radius:4px;background:var(--noche-3);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:4px;background:var(--menta);transition:width .15s cubic-bezier(.16,1,.3,1)}
+.readout.hot .meter i{background:var(--coral)}
+.meter .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--tul-3);margin-top:var(--s1)}
+
+/* al detectar, lo secundario se aparta */
+.view.hot>.field,.view.hot>details{opacity:.55;transition:opacity .3s ease-out}
 
 /* controles */
-button{font:600 16px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);cursor:pointer;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);min-height:48px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:background-color .15s ease-out,border-color .15s ease-out,transform .1s ease-out}
+button{font:600 16px/1.2 var(--ui);color:var(--tul);cursor:pointer;border-radius:var(--r-sm);border:1px solid var(--hilo-2);background:var(--noche-2);min-height:48px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
 button svg{flex:none}
-button:hover{background:var(--surface-2)}
-button:active{transform:scale(.98)}
-button:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
-button:disabled{opacity:.5;cursor:progress}
-.primary{width:100%;min-height:56px;font-size:17px;background:var(--red-fill);border-color:var(--red-fill);color:#fff;border-radius:var(--r)}
-.primary:hover{background:var(--red-press);border-color:var(--red-press)}
-.primary.stop{background:var(--surface);border-color:var(--red);color:var(--red)}
-.primary.stop:hover{background:var(--red-tint)}
+button:hover{background:var(--noche-3)}
+button:active{background:var(--hilo)}
+button:focus-visible{outline:2px solid var(--menta);outline-offset:2px}
+button:disabled{opacity:.55;cursor:progress}
+.primary{width:100%;min-height:56px;font-size:17px;font-weight:700;background:var(--menta-fondo);border:1.5px solid var(--menta);color:var(--tul);border-radius:var(--r)}
+.primary svg{color:var(--menta)}
+.primary:hover{background:var(--menta-fondo-2)}
+.primary:active{background:var(--menta-fondo-3)}
+.primary.stop{background:var(--noche-2);border-color:var(--hilo-2)}
+.primary.stop svg{color:var(--tul-2)}
+.primary.stop:hover{background:var(--noche-3)}
 .pair{display:flex;gap:var(--s2)}
 .pair>*{flex:1 1 0}
-button[aria-pressed=true]{background:var(--lil-tint);border-color:var(--lil);color:var(--ink)}
+button[aria-pressed=true]{background:var(--menta-tinte);border-color:var(--menta)}
 
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
-.seg button{border:0;background:none;min-height:44px;border-radius:8px;color:var(--dim);font-size:15px;flex-direction:column;gap:0;padding:0 var(--s2)}
-.seg button small{font:400 12px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
-.seg button[aria-checked=true]{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.4)}
-.seg button[aria-checked=true] small{color:var(--dim)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--noche-2);border:1px solid var(--hilo);border-radius:var(--r-sm)}
+.seg button{border:1px solid transparent;background:none;min-height:46px;border-radius:6px;color:var(--tul-2);font-size:15px;flex-direction:column;gap:1px;padding:0 var(--s2)}
+.seg button small{font:400 12px/1.2 var(--ui);color:var(--tul-3)}
+#segBand small{font-family:var(--mono)}
+.seg button[aria-checked=true]{background:var(--noche-3);border-color:var(--hilo-2);color:var(--tul)}
+.seg button[aria-checked=true] small{color:var(--menta)}
 .field{display:flex;flex-direction:column;gap:var(--s2)}
-.field>span{font-size:14px;color:var(--dim)}
+.field>span{font-size:14px;color:var(--tul-2)}
 
-.msg{font-size:15px;color:var(--dim);margin:0;min-height:1.5em}
-.msg.warn{color:var(--ink)}
+.msg{font-size:15px;color:var(--tul-2);margin:0;min-height:1.5em}
 
-/* barrido */
-.sweep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);align-items:center}
+/* barrido: el aro del mosquitero visto desde abajo */
+.sweep{background:var(--noche-2);border:1px solid var(--hilo);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);align-items:center}
 #polar{width:100%;max-width:300px;aspect-ratio:1}
-.sweep p{margin:0;font-size:15px;text-align:center;max-width:36ch}
+.sweep p{margin:0;font-size:15px;text-align:center;max-width:36ch;color:var(--tul-2)}
+.sweep .dir{align-self:stretch}
+.sweep .dir .num{width:calc(4ch + 26px);color:var(--coral);border-color:var(--coral)}
+.sweep .dir .st .m{font:700 18px var(--mono)}
+.sweep .dir .sub{color:var(--tul-2)}
 
 /* cámara */
-#lupa{position:absolute;right:10px;top:10px;left:auto;bottom:auto;width:112px;height:112px;border:2px solid var(--red);border-radius:var(--r-sm);background:#000;box-shadow:0 4px 16px rgba(0,0,0,.5)}
-#camMsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;line-height:1.35;background:rgba(13,10,18,.82);padding:8px 12px;border-radius:var(--r-sm);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#lupa{position:absolute;right:10px;top:10px;left:auto;bottom:auto;width:112px;height:112px;border:2px solid var(--coral);border-radius:var(--r-sm);background:#000;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+#camMsg.low{border-color:var(--ambar);color:var(--ambar)}
+#camMsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;line-height:1.35;background:rgba(12,20,18,.9);border:1px solid var(--hilo);padding:8px 12px;border-radius:var(--r-sm)}
 
 /* ayuda */
-details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details{background:var(--noche-2);border:1px solid var(--hilo);border-radius:var(--r)}
 summary{cursor:pointer;font-weight:600;font-size:15px;min-height:48px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s4);list-style:none}
 summary::-webkit-details-marker{display:none}
-summary svg{color:var(--mute);transition:transform .2s ease-out;margin-left:auto}
+summary svg{color:var(--tul-3);transition:transform .2s ease-out;margin-left:auto}
 details[open] summary svg{transform:rotate(180deg)}
-summary:focus-visible{outline:3px solid var(--lil);outline-offset:-3px;border-radius:var(--r)}
-details>div{padding:0 var(--s4) var(--s4);color:var(--dim);font-size:15px}
+summary:focus-visible{outline:2px solid var(--menta);outline-offset:-2px;border-radius:var(--r)}
+details>div{padding:0 var(--s4) var(--s4);color:var(--tul-2);font-size:15px}
 details ol,details ul{margin:0;padding-left:1.2em}
 details li{margin-bottom:var(--s2)}
-details li::marker{color:var(--red)}
+details li::marker{color:var(--menta);font-weight:700}
+details b{color:var(--tul)}
 
 /* registro */
 .loghead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
 .loghead h2{margin:var(--s2) 0 0}
-.loghead span{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-ol.log{list-style:none;margin:0;padding:0}
-ol.log li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
-ol.log .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--lil-tint);color:var(--lil)}
-ol.log .ic.land{background:var(--red-tint);color:var(--red)}
+.loghead span{color:var(--tul-2);font:14px var(--mono)}
+ol.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--hilo)}
+ol.log li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--hilo)}
+ol.log .ic{width:36px;height:36px;display:grid;place-items:center;color:var(--menta);background:var(--menta-tinte);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+ol.log .ic.land{background:var(--coral-tinte);color:var(--coral)}
 ol.log .tx{font-size:15px}
-ol.log time{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-ol.log img{width:52px;height:52px;border-radius:var(--r-sm);object-fit:cover;border:1px solid var(--line)}
-.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s2);padding:var(--s6) var(--s4);color:var(--dim)}
-.blank svg{color:var(--line-2)}
-.blank b{color:var(--ink);font-size:17px}
+ol.log time{display:block;color:var(--tul-3);font:13px var(--mono)}
+ol.log img{width:52px;height:52px;border-radius:var(--r-sm);object-fit:cover;border:1px solid var(--hilo-2)}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s2);padding:var(--s6) var(--s4);color:var(--tul-2)}
+.blank svg{color:var(--hilo-2)}
+.blank b{color:var(--tul);font-size:17px}
 .blank p{margin:0 0 var(--s2);max-width:32ch;font-size:15px}
 .confirm{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
 .confirm span{flex:1 1 100%;font-size:15px}
-.danger{border-color:var(--red);color:var(--red)}
+.danger{border-color:var(--hilo-2);color:var(--tul)}
+.danger:hover{background:var(--noche-3)}
 
 /* consejos */
-.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s3)}
-.tips li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--s3);align-items:start;font-size:15px;color:var(--dim)}
-.tips li b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
-.tips svg{color:var(--lil);margin-top:2px}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s4)}
+.tips li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--s3);align-items:start;font-size:15px;color:var(--tul-2)}
+.tips li b{color:var(--tul);display:block;font-size:16px;margin-bottom:2px}
+.tips svg{color:var(--menta);margin-top:2px}
 
 /* navegación */
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surface);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{border:0;background:none;min-height:56px;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mute);padding:0;border-radius:var(--r-sm)}
-nav button:hover{background:none;color:var(--dim)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hilo);background:var(--noche-2);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;background:none;min-height:56px;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--tul-3);padding:0;border-radius:var(--r-sm)}
+nav button:hover{background:none;color:var(--tul-2)}
 nav .pill{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background-color .2s ease-out}
-nav button[aria-selected=true]{color:var(--ink)}
-nav button[aria-selected=true] .pill{background:var(--red-tint);color:var(--red)}
-nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red-fill);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
+nav button[aria-selected=true]{color:var(--tul)}
+nav button[aria-selected=true] .pill{background:var(--menta-tinte);color:var(--menta)}
+nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:var(--noche);font:700 11px/18px var(--mono)}
 
 @media(min-width:720px){main{max-width:640px;margin:0 auto;width:100%}nav{justify-content:center;grid-template-columns:repeat(4,120px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -166,12 +188,13 @@ nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;paddi
   <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-wall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6v13M21 19v-6a3 3 0 0 0-3-3H10v5M3 15h18"/><circle cx="6.5" cy="11.5" r="1.8"/></symbol>
   <symbol id="i-lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/></symbol>
   <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 7 20 7 17"/><path d="M10 9a2 2 0 1 1 4 0c0 1.5-2 2-2 3.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
 </svg>
 <header>
-  <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#ff4d4d" stroke-width="4"/><path d="M32 6v12M32 46v12M6 32h12M46 32h12" stroke="#ff4d4d" stroke-width="4"/><ellipse cx="32" cy="34" rx="4" ry="8" fill="#f3eee6"/><path d="M29 28l-9-8M35 28l9-8" stroke="#a993ff" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 6h28l14 26-14 26H18L4 32z" fill="#1d3d33" stroke="#86d1ad" stroke-width="3" stroke-linejoin="round"/><path d="M4 32h14m28 0h14M18 6l9 13m19-13-9 13M18 58l9-13m19 13-9-13" stroke="#86d1ad" stroke-opacity=".45" stroke-width="2"/><ellipse cx="32" cy="34" rx="3.6" ry="8" fill="#ff7f61"/><path d="M29.5 28 21 21m13.5 7L43 21" stroke="#e2ebe6" stroke-width="2.6" stroke-linecap="round"/></svg>
   <h1>Cazamosquitos</h1>
 </header>
 <main>
@@ -183,7 +206,7 @@ nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;paddi
       <div class="empty" id="wfCal" hidden><svg width="32" height="32"><use href="#i-ear"/></svg><b>Midiendo el silencio…</b><p>No hables ni te muevas.</p><div class="bar"><i id="calBar"></i></div></div>
     </div>
     <div class="readout" aria-live="polite">
-      <div class="num idle" id="lvl" aria-label="Cercanía">0</div>
+      <div class="num idle" id="lvl" aria-label="Cercanía">–</div>
       <div><div class="st" id="ost">Listo para escuchar</div><div class="sub" id="ofq">Cercanía de 0 a 100</div></div>
       <div class="meter" aria-hidden="true"><div class="track"><i id="lvlBar"></i></div><div class="ends"><span>Lejos</span><span>Cerca</span></div></div>
     </div>
@@ -194,6 +217,7 @@ nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;paddi
     </div>
     <div class="sweep" id="sweepBox" hidden>
       <canvas id="polar" width="600" height="600"></canvas>
+      <div class="readout dir" id="sweepDir" hidden><div class="num" id="dirN"></div><div><div class="st"><span class="m" id="dirC"></span></div><div class="sub">Camina hacia allí y&nbsp;repite.</div></div></div>
       <p id="sweepTxt">Pega el celular al pecho y gira despacio una vuelta completa, unos 20 s.</p>
     </div>
     <div class="field">
@@ -250,7 +274,7 @@ nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;paddi
   <section class="view" id="v-tip" aria-label="Consejos">
     <h2>Dónde se esconden</h2>
     <ul class="tips">
-      <li><svg width="22" height="22"><use href="#i-wall"/></svg><div><b>Cerca de donde picó</b>Pared a 1–2 m de la cama, esquinas altas, detrás de cortinas, bajo muebles y en ropa oscura colgada.</div></li>
+      <li><svg width="22" height="22"><use href="#i-bed"/></svg><div><b>Cerca de donde picó</b>Pared a 1–2 m de la cama, esquinas altas, detrás de cortinas, bajo muebles y en ropa oscura colgada.</div></li>
       <li><svg width="22" height="22"><use href="#i-torch"/></svg><div><b>Luz rasante</b>Prefieren lo oscuro y sombreado. Con la linterna casi paralela a una pared clara, su sombra los delata.</div></li>
       <li><svg width="22" height="22"><use href="#i-lamp"/></svg><div><b>Truco de la lámpara</b>Apaga todo, deja una sola luz junto a una pared blanca y espera 5–10 min en «Vigilar».</div></li>
       <li><svg width="22" height="22"><use href="#i-mic"/></svg><div><b>Para escuchar</b>Silencio total y el micrófono inferior por delante. Se oyen a menos de 1 m: sirve para confirmar que está en el cuarto y acercarte.</div></li>
@@ -336,7 +360,7 @@ function sizeWf() {
   const r = wfc.getBoundingClientRect(), d = devicePixelRatio || 1;
   if (!r.width) return;
   for (const c of [wfc, wfo]) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
-  wctx = wfc.getContext('2d'); wctx.fillStyle = '#0d0a12'; wctx.fillRect(0, 0, wfc.width, wfc.height);
+  wctx = wfc.getContext('2d'); wctx.fillStyle = '#0c1412'; wctx.fillRect(0, 0, wfc.width, wfc.height);
   drawWfOverlay();
 }
 const fy = (f, H) => H - (Math.log(f / FMIN) / Math.log(FMAX / FMIN)) * H;
@@ -344,22 +368,23 @@ function drawWfOverlay() {
   const c = wfo.getContext('2d'), W = wfo.width, H = wfo.height, d = devicePixelRatio || 1;
   c.clearRect(0, 0, W, H);
   const y0 = fy(A.band[1], H), y1 = fy(A.band[0], H);
-  c.fillStyle = 'rgba(255,69,69,.07)'; c.fillRect(0, y0, W, y1 - y0);
-  c.strokeStyle = 'rgba(255,69,69,.55)'; c.setLineDash([6 * d, 6 * d]); c.lineWidth = d;
+  c.fillStyle = 'rgba(134,209,173,.06)'; c.fillRect(0, y0, W, y1 - y0);
+  c.strokeStyle = 'rgba(134,209,173,.6)'; c.setLineDash([6 * d, 6 * d]); c.lineWidth = d;
   for (const y of [y0, y1]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   c.setLineDash([]);
-  c.font = `600 ${13 * d}px "Atkinson Hyperlegible Next",system-ui,sans-serif`; c.fillStyle = '#b4a9c2';
+  c.font = `400 ${12.5 * d}px "Atkinson Hyperlegible Mono",ui-monospace,monospace`; c.fillStyle = '#adc0b7';
   c.textBaseline = 'middle';
   for (const f of [200, 500, 1000, 2000]) {
     const y = clamp(fy(f, H), 12 * d, H - 12 * d), t = f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', w = c.measureText(t).width + 12 * d;
-    c.fillStyle = 'rgba(13,10,18,.78)'; c.fillRect(6 * d, y - 10 * d, w, 20 * d); c.fillStyle = '#b8aec6'; c.fillText(t, 12 * d, y);
+    c.fillStyle = 'rgba(12,20,18,.82)'; c.fillRect(6 * d, y - 10 * d, w, 20 * d); c.fillStyle = '#adc0b7'; c.fillText(t, 12 * d, y);
   }
+  c.font = `600 ${13 * d}px "Atkinson Hyperlegible Next",system-ui,sans-serif`;
   const lab = 'banda del zumbido', lw = c.measureText(lab).width + 12 * d;
-  c.fillStyle = 'rgba(13,10,18,.78)'; c.fillRect(W - lw - 6 * d, y0 + 4 * d, lw, 20 * d); c.fillStyle = '#ff9a9a'; c.fillText(lab, W - lw, y0 + 14 * d);
+  c.fillStyle = 'rgba(12,20,18,.82)'; c.fillRect(W - lw - 6 * d, y0 + 4 * d, lw, 20 * d); c.fillStyle = '#86d1ad'; c.fillText(lab, W - lw, y0 + 14 * d);
   c.textBaseline = 'alphabetic';
 }
 const heat = v => { // 0..1 -> color
-  const s = [[13, 10, 18], [60, 40, 120], [169, 147, 255], [255, 69, 69], [255, 240, 225]];
+  const s = [[12, 20, 18], [24, 66, 55], [134, 209, 173], [255, 127, 97], [255, 236, 226]];
   const x = clamp(v, 0, 0.999) * (s.length - 1), i = Math.floor(x), t = x - i;
   return s[i].map((c, j) => Math.round(c + (s[i + 1][j] - c) * t));
 };
@@ -440,11 +465,12 @@ function audioLoop() {
     drawPolar();
   }
   // lectura
-  $('#lvl').textContent = det || A.lvl > 2 ? Math.round(A.lvl) : '0';
+  $('#lvl').textContent = det || A.lvl > 2 ? Math.round(A.lvl) : '–';
   $('#lvl').className = 'num' + (det ? ' hot' : A.lvl > 2 ? '' : ' idle');
+  $('.readout').classList.toggle('hot', !!det); $('#v-oir').classList.toggle('hot', !!det);
   $('#lvlBar').style.width = A.lvl + '%';
   const st = $('#ost');
-  if (det) { st.textContent = A.lvl > 60 ? '¡Muy cerca!' : A.lvl > 30 ? 'Zumbido: te acercas' : 'Zumbido detectado, lejos'; st.className = 'st hot'; $('#ofq').textContent = 'Zumbido: ' + Math.round(A.f0) + ' Hz · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'mosquito hembra'); }
+  if (det) { st.textContent = A.lvl > 60 ? 'Muy cerca' : A.lvl > 30 ? 'Te acercas' : 'Zumbido lejano'; st.className = 'st hot'; $('#ofq').innerHTML = '<span class="m">' + Math.round(A.f0) + ' Hz</span> · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'mosquito hembra'); }
   else { st.textContent = 'Escuchando…'; st.className = 'st'; $('#ofq').textContent = 'Sin zumbido por ahora'; }
   const now = performance.now();
   if (det && now - (A.lastVib || 0) > 1600 - A.lvl * 12) { buzz(40); A.lastVib = now; }
@@ -462,7 +488,7 @@ function audioLoop() {
     for (let x = 0; x < step; x++) { const o = (y * step + x) * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = bb; img.data[o + 3] = 255; }
   }
   wctx.putImageData(img, W - step, 0);
-  if (det) { wctx.fillStyle = '#fff'; wctx.fillRect(W - step, fy(f0, H) - 2, step, 4); }
+  if (det) { wctx.fillStyle = '#ff7f61'; wctx.fillRect(W - step, fy(f0, H) - 2, step, 4); }
 }
 
 $('#bOir').onclick = async () => {
@@ -470,7 +496,8 @@ $('#bOir').onclick = async () => {
   if (A.run) {
     if (A.sweep) finishSweep();
     stopAudio(); keepAwake(false); setBtn(b, false, 'Escuchar'); $('#oirMore').hidden = true; $('#sweepBox').hidden = true;
-    $('#wfCal').hidden = true; A.lvl = 0; $('#lvl').textContent = '0'; $('#lvl').className = 'num idle'; $('#lvlBar').style.width = '0';
+    $('#wfCal').hidden = true; A.lvl = 0; $('#lvl').textContent = '–'; $('#lvl').className = 'num idle'; $('#lvlBar').style.width = '0';
+    $('.readout').classList.remove('hot'); $('#v-oir').classList.remove('hot');
     $('#ost').textContent = 'En pausa'; $('#ost').className = 'st'; $('#ofq').textContent = 'Pulsa «Escuchar» para seguir'; return;
   }
   b.disabled = true; b.querySelector('span').textContent = 'Pidiendo permiso…';
@@ -491,7 +518,7 @@ $('#bSweep').onclick = async () => {
   A.heading = null;
   window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri);
   A.sweep = { bins: Array(36).fill(null), seen: new Set() };
-  $('#sweepBox').hidden = false; $('#bSweep').querySelector('span').textContent = 'Terminar barrido';
+  $('#sweepBox').hidden = false; $('#sweepDir').hidden = true; $('#bSweep').querySelector('span').textContent = 'Terminar barrido';
   $('#sweepTxt').textContent = 'Gira despacio una vuelta completa (unos 20 s) con el celular pegado al pecho.';
   drawPolar();
   setTimeout(() => { if (A.sweep && A.heading == null) $('#sweepTxt').textContent = 'Este dispositivo no da la orientación (brújula). Usa el número: camina hacia donde sube.'; }, 2500);
@@ -504,26 +531,46 @@ function finishSweep() {
   vals.sort((a, b) => b[0] - a[0]);
   const mean = vals.reduce((t, x) => t + x[0], 0) / vals.length;
   const best = vals[0][1] * 10 + 5, card = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(best / 45) % 8];
-  $('#sweepTxt').textContent = vals[0][0] - mean > 4
-    ? `El zumbido llega más fuerte hacia ${best}° (${card}), ${Math.round(vals[0][0] - mean)} dB sobre el promedio. Camina hacia allí y repite.`
+  const clear = vals[0][0] - mean > 4;
+  $('#sweepDir').hidden = !clear;
+  if (clear) { $('#dirN').textContent = best + '°'; $('#dirC').textContent = card + ' · +' + Math.round(vals[0][0] - mean) + ' dB'; }
+  $('#sweepTxt').textContent = clear ? 'El zumbido llega más fuerte desde ese rumbo, sobre el promedio de la vuelta.'
     : 'No hay una dirección clara: el mosquito está lejos o el sonido rebota. Acércate a otra zona y repite.';
   s.done = best; A.lastSweep = s; drawPolar(s);
 }
+let malla = null;
+function mallaPat(c, rgb) { // tile de tul para rellenar los paños
+  const t = document.createElement('canvas'); t.width = 24; t.height = 28;
+  const x = t.getContext('2d'); x.strokeStyle = rgb; x.lineWidth = 1.4;
+  x.beginPath(); for (const oy of [0, 13.86]) { x.moveTo(0, 6.93 + oy); x.lineTo(4, oy); x.lineTo(12, oy); x.lineTo(16, 6.93 + oy); x.lineTo(12, 13.86 + oy); x.lineTo(4, 13.86 + oy); x.closePath(); x.moveTo(16, 6.93 + oy); x.lineTo(24, 6.93 + oy); } x.stroke();
+  return c.createPattern(t, 'repeat');
+}
 function drawPolar(done) {
-  const s = done || A.sweep, cv = $('#polar'), c = cv.getContext('2d'), W = cv.width, R = W / 2 - 40;
+  // el mosquitero visto desde abajo: el aro, 12 paños cosidos, cada paño se tupe según el zumbido que llega de ese lado
+  const s = done || A.sweep, cv = $('#polar'), c = cv.getContext('2d'), W = cv.width, R = W / 2 - 46;
+  malla = malla || mallaPat(c, '#86d1ad');
   c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
-  c.strokeStyle = '#3a3147'; c.lineWidth = 2;
-  for (const r of [R / 3, 2 * R / 3, R]) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
-  c.fillStyle = '#b4a9c2'; c.font = '600 26px "Atkinson Hyperlegible Next",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, a]) => { const r = a * Math.PI / 180; c.fillText(t, Math.sin(r) * (R + 22), -Math.cos(r) * (R + 22)); });
-  const v = s.bins.filter(x => x != null), lo = Math.min(0, ...v), hi = Math.max(lo + 10, ...v);
-  s.bins.forEach((x, i) => {
+  const v = s.bins.filter(x => x != null), lo = Math.min(...v, 0), hi = Math.max(lo + 10, ...v);
+  const pano = [...Array(12)].map((_, j) => { const b = [0, 1, 2].map(k => s.bins[j * 3 + k]).filter(x => x != null); return b.length ? Math.max(...b) : null; });
+  const bestP = s.done != null ? Math.floor(((s.done % 360) + 360) % 360 / 30) : -1;
+  const wedge = (j, r) => { const a0 = (j * 30 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0, a0 + Math.PI / 6); c.closePath(); };
+  pano.forEach((x, j) => {
     if (x == null) return;
-    const r = R * clamp((x - lo) / (hi - lo), 0.04, 1), a0 = (i * 10 - 90 - 4.5) * Math.PI / 180;
-    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0, a0 + 9 * Math.PI / 180); c.closePath();
-    c.fillStyle = s.done != null && Math.abs(i * 10 + 5 - s.done) < 1 ? '#ff4545' : '#a993ff'; c.fill();
+    const k = clamp((x - lo) / (hi - lo), 0, 1);
+    wedge(j, R);
+    if (j === bestP) { c.fillStyle = '#ff7f61'; c.fill(); return; }
+    c.fillStyle = `rgba(134,209,173,${0.02 + 0.42 * k * k})`; c.fill();
+    c.globalAlpha = 0.12 + 0.88 * k; c.fillStyle = malla; c.fill(); c.globalAlpha = 1;
   });
-  if (A.heading != null && !done) { const r = A.heading * Math.PI / 180; c.strokeStyle = '#f3eee6'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(r) * R, -Math.cos(r) * R); c.stroke(); }
+  c.strokeStyle = '#3a524b'; c.lineWidth = 2;
+  for (let j = 0; j < 12; j++) { const a = j * Math.PI / 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * R, -Math.cos(a) * R); c.stroke(); }
+  c.strokeStyle = '#86d1ad'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke();
+  c.fillStyle = '#adc0b7'; c.font = '700 26px "Atkinson Hyperlegible Mono",ui-monospace,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, a]) => { const r = a * Math.PI / 180; c.fillText(t, Math.sin(r) * (R + 28), -Math.cos(r) * (R + 28)); });
+  if (A.heading != null && !done) { // hacia dónde miras: una muesca sobre el aro
+    const r = A.heading * Math.PI / 180; c.rotate(r); c.fillStyle = '#e2ebe6';
+    c.beginPath(); c.moveTo(0, -R + 16); c.lineTo(-11, -R - 10); c.lineTo(11, -R - 10); c.closePath(); c.fill();
+  }
   c.restore();
 }
 
@@ -553,7 +600,7 @@ function stopCam() {
   V.stream = null; lupa.hidden = true; $('#camMsg').hidden = true; $('#camEmpty').hidden = false; $('#camMore').hidden = true;
   setBtn($('#bCam'), false, camLabel()); keepAwake(false);
 }
-const msg = t => { $('#camMsg').textContent = t; };
+const msg = (t, low) => { $('#camMsg').textContent = t; $('#camMsg').classList.toggle('low', !!low); };
 const camLabel = () => V.sel === 'vigilar' ? 'Empezar a vigilar' : 'Empezar a buscar';
 function camEmptyText() {
   $('#camEmptyT').textContent = V.sel === 'vigilar' ? 'Deja el celular apoyado' : 'Recorre paredes y techo';
@@ -598,7 +645,7 @@ function camTick() {
   }
   lum /= W * H;
   let cands = [], warn = '';
-  if (lum < 45) { V.tracks = []; msg('Muy oscuro: la cámara sólo ve ruido. Enciende la linterna o una luz.'); drawCam([]); return; }
+  if (lum < 45) { V.tracks = []; msg('Muy oscuro: la cámara sólo ve ruido. Enciende la linterna o una luz.', true); drawCam([]); return; }
   if (V.mode === 'buscar') {
     // media local con imagen integral; mota = píxel bastante más oscuro que su entorno
     const W1 = W + 1;
@@ -651,7 +698,7 @@ function camTick() {
       if (still && !t.logged) { t.logged = true; buzz([120, 80, 120]); addEvent('Algo se posó en la superficie vigilada', snap(t, 160)); }
     }
     const fly = V.tracks.filter(t => t.hits >= 3 && t.path / t.hits > 3);
-    warn = conf.some(t => t.logged) ? 'Mosquito posado: mira el círculo rojo y la lupa.' : fly.length ? 'Movimiento pequeño en la escena…' : 'Vigilando. Te avisaré si algo pequeño se posa.';
+    warn = conf.some(t => t.logged) ? 'Mosquito posado: mira la celda coral y la lupa.' : fly.length ? 'Movimiento pequeño en la escena…' : 'Vigilando. Te avisaré si algo pequeño se posa.';
   } else if (!warn) {
     if (conf.length > 4) { warn = 'Demasiadas marcas: esta zona tiene mucho detalle. Apunta a pared o techo liso y claro.'; conf = conf.slice(0, 2); }
     else warn = conf.length ? conf.length + (conf.length > 1 ? ' candidatos' : ' candidato') + ': confirma en la lupa antes de dar el golpe.' : 'Sin candidatos aquí. Sigue recorriendo despacio.';
@@ -672,11 +719,19 @@ function drawCam(conf) {
   const c = camc.getContext('2d'), CW = camc.width, CH = camc.height, vw = video.videoWidth, vh = video.videoHeight;
   const s = Math.min(CW / vw, CH / vh), ox = (CW - vw * s) / 2, oy = (CH - vh * s) / 2, k = vw / V.W;
   c.fillStyle = '#000'; c.fillRect(0, 0, CW, CH); c.drawImage(video, ox, oy, vw * s, vh * s);
-  const pulse = 1 + 0.15 * Math.sin(performance.now() / 150);
-  c.lineWidth = 3 * dpr;
-  if (V.mode === 'vigilar') for (const t of V.tracks) if (t.hits >= 3 && !conf.includes(t)) { c.strokeStyle = 'rgba(169,147,255,.8)'; c.beginPath(); c.arc(ox + t.x * k * s, oy + t.y * k * s, 10 * dpr, 0, 7); c.stroke(); }
-  c.strokeStyle = '#ff4545';
-  for (const t of conf) { c.beginPath(); c.arc(ox + t.x * k * s, oy + t.y * k * s, 18 * dpr * pulse, 0, 7); c.stroke(); }
+  // la malla se cierra: celda coral sobre la mota y sus 6 vecinas en menta
+  const now = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hex = (x, y, r) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); };
+  c.lineJoin = 'round';
+  if (V.mode === 'vigilar') for (const t of V.tracks) if (t.hits >= 3 && !conf.includes(t)) { c.lineWidth = 2 * dpr; c.strokeStyle = 'rgba(134,209,173,.85)'; hex(ox + t.x * k * s, oy + t.y * k * s, 9 * dpr); c.stroke(); }
+  for (const t of conf) {
+    t.lockAt ??= now; // se cierra una vez al confirmar (de 1.6× a 1×, salida exponencial) y queda quieta
+    const close = still ? 1 : 1 + 0.6 * Math.exp(-(now - t.lockAt) / 140);
+    const x = ox + t.x * k * s, y = oy + t.y * k * s, r = 17 * dpr * close, dx = 1.5 * r, dy = Math.sqrt(3) / 2 * r;
+    c.lineWidth = 1.5 * dpr; c.strokeStyle = 'rgba(134,209,173,.55)';
+    for (const [ax, ay] of [[0, -2 * dy], [0, 2 * dy], [dx, -dy], [dx, dy], [-dx, -dy], [-dx, dy]]) { hex(x + ax, y + ay, r); c.stroke(); }
+    c.lineWidth = 3 * dpr; c.strokeStyle = '#ff7f61'; hex(x, y, r); c.stroke();
+  }
   const best = conf[0];
   if (best) {
     lupa.hidden = false; const lc = lupa.getContext('2d'), z = 90;

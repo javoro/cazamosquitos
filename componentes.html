@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cazamosquitos: componentes</title>
+<meta name="description" content="Prototipo técnico del sistema de diseño de Cazamosquitos: tokens en tres capas y cada componente con sus estados y el token que lo pinta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="doc.css">
+<link rel="stylesheet" href="sistema/tokens.css">
+<link rel="stylesheet" href="sistema/componentes.css">
+<style>
+/* Andamio de la página de especificación (no es parte del sistema). */
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0;border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+.layers>div{padding:16px 18px;background:var(--panel)}
+.layers>div+div{border-left:1px solid var(--linea)}
+.layers b{display:block;font-size:15px;margin-bottom:6px}
+.layers code{display:block;margin:4px 0;background:none;padding:0;font-size:13.5px;color:var(--tinta-2)}
+.layers code.k{color:var(--tinta);font-weight:700}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 22px}
+.sw div{border:1px solid var(--linea);border-radius:8px;overflow:hidden;font-size:13px;background:var(--fondo)}
+.sw i{display:block;height:44px}
+.sw span{display:block;padding:6px 8px;font-family:var(--mono);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.night h3{color:var(--tul);margin:34px 0 6px;font-size:19px}
+.night h3:first-of-type{margin-top:8px}
+.night p.u{color:var(--tul-2);font-size:15px;max-width:66ch;margin:0 0 12px}
+.spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;margin-bottom:8px}
+.states{display:flex;flex-direction:column;gap:12px}
+.state{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center}
+.state>span{font:12.5px/1.3 var(--mono);color:var(--tul-2)}
+.st-light .state>span{color:var(--tinta-2)}
+.night .tw table{font-size:14px;color:var(--tul)}
+.night .tw th,.night .tw td{border-bottom-color:var(--hilo);padding:7px 10px 7px 0}
+.night .tw thead th{color:var(--tul-2);border-bottom-color:var(--menta)}
+.night .tw code{background:var(--noche-3);color:var(--tul);font-size:12.5px}
+.tw code{font-size:12.5px}
+.night code{background:var(--noche-3);color:var(--tul)}
+input[type=range]{accent-color:var(--menta);width:100%}
+.phone{max-width:390px;border:1px solid var(--hilo);border-radius:14px;overflow:hidden;background:var(--noche)}
+.demo-row{display:flex;gap:10px;flex-wrap:wrap}
+.demo-row>*{flex:1 1 140px}
+canvas.sm{width:100%;max-width:260px;aspect-ratio:1;display:block}
+.contrast td.ok{color:var(--verde);font-weight:700}.contrast td.bad{color:var(--coral);font-weight:700}
+.type-row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--linea)}
+.type-row>span{font:13px var(--mono);color:var(--tinta-2)}
+@media(max-width:820px){.spec,.layers{grid-template-columns:minmax(0,1fr)}.layers>div+div{border-left:0;border-top:1px solid var(--linea)}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 6h28l14 26-14 26H18L4 32z" fill="#1d3d33" stroke="#86d1ad" stroke-width="3" stroke-linejoin="round"/><path d="M4 32h14m28 0h14M18 6l9 13m19-13-9 13M18 58l9-13m19 13-9-13" stroke="#86d1ad" stroke-opacity=".45" stroke-width="2"/><ellipse cx="32" cy="34" rx="3.6" ry="8" fill="#ff7f61"/><path d="M29.5 28 21 21m13.5 7L43 21" stroke="#e2ebe6" stroke-width="2.6" stroke-linecap="round"/></svg>Cazamosquitos</a>
+  <nav aria-label="Documentos"><a href="./">App</a><a href="propuesta.html">Propuesta</a><a href="agente.html">Agente</a><a href="componentes.html" aria-current="page">Componentes</a></nav>
+</div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4l-3 4v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-9L7 7z"/><path d="M12 14v2"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 7 20 7 17"/><path d="M10 9a2 2 0 1 1 4 0c0 1.5-2 2-2 3.5"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<div class="wrap top">
+  <h1>Componentes de Cazamosquitos: cada pieza, sus estados y el token que la pinta</h1>
+  <p class="lead">Prototipo técnico del mundo Mosquitero. Los valores viven en <code>sistema/tokens.json</code> en tres capas y se generan a <code>sistema/tokens.css</code>; los componentes de <code>sistema/componentes.css</code> sólo usan tokens. Las muestras de abajo son componentes reales en funcionamiento, no imágenes.</p>
+  <ul class="toc"><li><a href="#capas">Tres capas</a></li><li><a href="#color">Color y contraste</a></li><li><a href="#tipo">Tipografía</a></li><li><a href="#app">Componentes de la app</a></li><li><a href="#docs">Componentes de documento</a></li><li><a href="#reglas">Reglas</a></li></ul>
+</div>
+
+<div class="wrap">
+  <h2 id="capas">Un color pasa por tres capas antes de llegar a la pantalla</h2>
+  <p>El primitivo es el valor crudo; el semántico dice para qué sirve y cambia con el tema (claro para leer de día, <code>.dark</code> para la app de noche); el de componente dice qué pieza lo usa. Cambiar el coral de la detección es cambiar una sola línea.</p>
+  <div class="layers">
+    <div><b>1 · Primitivo</b><code class="k">--primitive-color-coral-400</code><code>#ff7f61</code><code class="k">--primitive-color-menta-300</code><code>#86d1ad</code></div>
+    <div><b>2 · Semántico</b><code class="k">--color-detect</code><code>noche: coral-400 · día: coral-700</code><code class="k">--color-accent</code><code>noche: menta-300 · día: verde-700</code></div>
+    <div><b>3 · Componente</b><code class="k">--mark-cell · --readout-num-hot</code><code class="k">--nav-badge-bg · --sweep-best</code><code class="k">--primary-border · --seg-on-hint</code><code class="k">--nav-icon-on · --sweep-hoop</code></div>
+  </div>
+
+  <h2 id="color">Color: menta para el sistema, coral sólo para el mosquito</h2>
+  <p>Primitivos agrupados por material. Debajo, cada par semántico de texto sobre fondo con su contraste medido en vivo en ambos temas.</p>
+  <h3>Primitivos</h3>
+  <div class="sw" id="sw"></div>
+  <h3>Contraste de los pares semánticos</h3>
+  <div class="tw"><table class="contrast"><thead><tr><th>Texto</th><th>Fondo</th><th class="n">Día</th><th class="n">Noche</th><th>Uso</th></tr></thead><tbody id="ctr"></tbody></table></div>
+  <p class="src">Mínimo AA: 4.5 para texto normal, 3 para texto grande y bordes de control.</p>
+
+  <h2 id="tipo">Tipografía: una familia legible y su versión mono sólo para medir</h2>
+  <div class="type-row"><span>Título · 800 · 50</span><div style="font:800 clamp(30px,5vw,50px)/1.06 var(--font-body);letter-spacing:-.025em">Escucha el zumbido</div></div>
+  <div class="type-row"><span>Lectura · mono 700 · 50</span><div style="font:700 var(--primitive-fontSize-50)/1 var(--font-measure);letter-spacing:-.04em">97</div></div>
+  <div class="type-row"><span>Sección · 800 · 27</span><div style="font:800 var(--primitive-fontSize-27)/1.15 var(--font-body)">El zumbido cae en una franja</div></div>
+  <div class="type-row"><span>Estado · 700 · 18</span><div style="font:700 var(--primitive-fontSize-18)/1.25 var(--font-body)">Muy cerca</div></div>
+  <div class="type-row"><span>Cuerpo · 400 · 17</span><div style="font:400 var(--primitive-fontSize-17)/1.6 var(--font-body)">Camina despacio con el borde inferior del celular por delante.</div></div>
+  <div class="type-row"><span>Medida · mono 400 · 13</span><div style="font:400 var(--primitive-fontSize-13) var(--font-measure)">564 Hz · 18:26:15 · US$404.45</div></div>
+</div>
+
+<section class="night dark" id="app" aria-label="Componentes de la app">
+  <div class="wrap">
+    <h2>Componentes de la app, en la noche donde se usan</h2>
+    <p>Este bloque está dentro de <code>.dark</code>: los mismos componentes toman los semánticos de noche. Las filas fuerzan cada estado para poder compararlos; los controles también responden de verdad.</p>
+
+    <h3>Botón principal</h3>
+    <p class="u">La acción del pulgar: ancho completo, abajo. Menta en reposo; al correr pasa a neutro con «Detener», porque detener no es una detección.</p>
+    <div class="spec">
+      <div class="states">
+        <div class="state"><span>reposo</span><button class="cm-btn cm-btn--primary"><svg width="20" height="20"><use href="#i-play"/></svg>Escuchar</button></div>
+        <div class="state"><span>hover</span><button class="cm-btn cm-btn--primary is-hover"><svg width="20" height="20"><use href="#i-play"/></svg>Escuchar</button></div>
+        <div class="state"><span>activo</span><button class="cm-btn cm-btn--primary is-active"><svg width="20" height="20"><use href="#i-play"/></svg>Escuchar</button></div>
+        <div class="state"><span>foco</span><button class="cm-btn cm-btn--primary is-focus"><svg width="20" height="20"><use href="#i-play"/></svg>Escuchar</button></div>
+        <div class="state"><span>cargando</span><button class="cm-btn cm-btn--primary" disabled><svg width="20" height="20"><use href="#i-play"/></svg>Pidiendo permiso…</button></div>
+        <div class="state"><span>corriendo</span><button class="cm-btn cm-btn--primary cm-btn--stop"><svg width="20" height="20"><use href="#i-stop"/></svg>Detener</button></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Propiedad</th><th>Reposo</th><th>Hover / activo</th><th>Corriendo</th></tr></thead><tbody>
+        <tr><td>Fondo</td><td><code>--primary-bg</code></td><td><code>--primary-bg-hover</code> / <code>-active</code></td><td><code>--primary-stop-bg</code></td></tr>
+        <tr><td>Borde</td><td><code>--primary-border</code> 1.5px</td><td>igual</td><td><code>--primary-stop-border</code></td></tr>
+        <tr><td>Icono</td><td><code>--primary-icon</code></td><td>igual</td><td><code>--primary-stop-icon</code></td></tr>
+        <tr><td>Texto</td><td colspan="3"><code>--primary-fg</code>, 17px, 700</td></tr>
+        <tr><td>Alto / radio</td><td colspan="3"><code>--primary-height</code> 56px · <code>--primary-radius</code> 12px</td></tr>
+        <tr><td>Foco</td><td colspan="3">contorno 2px <code>--button-focus</code>, separación 2px</td></tr>
+        <tr><td>Deshabilitado</td><td colspan="3">opacidad .55, cursor de progreso; sólo mientras se pide permiso</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Botón secundario y de alternar</h3>
+    <p class="u">Acciones de apoyo en pares (Recalibrar, Barrido 360°, Linterna, Ignorar marcas). «Linterna» alterna con <code>aria-pressed</code>. «Borrar registro» usa el mismo botón neutro: la protección es el paso de confirmación, no el color.</p>
+    <div class="spec">
+      <div class="states">
+        <div class="state"><span>reposo</span><button class="cm-btn">Recalibrar</button></div>
+        <div class="state"><span>hover</span><button class="cm-btn is-hover">Recalibrar</button></div>
+        <div class="state"><span>activo</span><button class="cm-btn is-active">Recalibrar</button></div>
+        <div class="state"><span>foco</span><button class="cm-btn is-focus">Recalibrar</button></div>
+        <div class="state"><span>deshabilitado</span><button class="cm-btn" disabled>Recalibrar</button></div>
+        <div class="state"><span>alternar</span><div class="demo-row"><button class="cm-btn" aria-pressed="false" data-toggle><svg width="18" height="18"><use href="#i-torch"/></svg>Linterna</button><button class="cm-btn" aria-pressed="true" data-toggle><svg width="18" height="18"><use href="#i-torch"/></svg>Linterna</button></div></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Propiedad</th><th>Token</th></tr></thead><tbody>
+        <tr><td>Fondo reposo / hover / activo</td><td><code>--button-bg</code> · <code>--button-bg-hover</code> · <code>--button-bg-active</code></td></tr>
+        <tr><td>Borde</td><td><code>--button-border</code></td></tr>
+        <tr><td>Encendido (<code>aria-pressed</code>)</td><td><code>--button-pressed-bg</code> + <code>--button-pressed-border</code></td></tr>
+        <tr><td>Alto mínimo / radio</td><td><code>--button-height</code> 48px · <code>--button-radius</code> 8px</td></tr>
+        <tr><td>Transición</td><td>fondo y borde, <code>--motion-fast</code> 150ms</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Control segmentado</h3>
+    <p class="u">Elección excluyente con <code>role="radiogroup"</code>. La pista dice qué cambia: frecuencias en mono (son medidas), modos en texto normal.</p>
+    <div class="spec">
+      <div class="states">
+        <div class="state"><span>banda</span><div class="cm-seg" role="radiogroup" aria-label="Especie" data-seg><button role="radio" aria-checked="true">Todas<small class="m">250–1000 Hz</small></button><button role="radio" aria-checked="false">Aedes<small class="m">380–800 Hz</small></button><button role="radio" aria-checked="false">Culex<small class="m">250–520 Hz</small></button></div></div>
+        <div class="state"><span>modo</span><div class="cm-seg" role="radiogroup" aria-label="Modo de cámara" data-seg><button role="radio" aria-checked="true">Buscar<small>celular en la mano</small></button><button role="radio" aria-checked="false" class="is-focus">Vigilar<small>celular apoyado</small></button></div></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Parte</th><th>Apagado</th><th>Elegido</th></tr></thead><tbody>
+        <tr><td>Pista</td><td colspan="2"><code>--seg-track</code>, borde <code>--seg-border</code>, 3px de holgura</td></tr>
+        <tr><td>Segmento</td><td>texto <code>--seg-fg</code>, sin fondo</td><td><code>--seg-on-bg</code>, borde <code>--seg-on-border</code>, texto <code>--seg-on-fg</code></td></tr>
+        <tr><td>Pista inferior</td><td><code>--seg-hint</code></td><td><code>--seg-on-hint</code> (menta)</td></tr>
+        <tr><td>Foco</td><td colspan="2">contorno 2px <code>--button-focus</code></td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Lectura: celda fija y medidor</h3>
+    <p class="u">La cifra cambia dentro de una celda de ancho fijo (3 caracteres) para que nada se mueva. Dirección y confianza tienen el mismo peso: la celda y el estado van juntos. Mueve el control para ver los tres estados.</p>
+    <div class="spec">
+      <div class="states">
+        <div class="state"><span>nivel</span><input type="range" min="0" max="100" value="0" id="lvlIn" aria-label="Nivel simulado"></div>
+        <div class="cm-readout" id="rd" aria-live="polite"><div class="cm-num idle" id="rdN">–</div><div><div class="cm-st" id="rdS">Listo para escuchar</div><div class="cm-sub" id="rdF">Cercanía de 0 a 100</div></div><div class="cm-meter" aria-hidden="true"><div class="track"><i id="rdB" style="width:0"></i></div><div class="ends"><span>Lejos</span><span>Cerca</span></div></div></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Parte</th><th>Reposo</th><th>Escuchando</th><th>Detección</th></tr></thead><tbody>
+        <tr><td>Cifra</td><td>«–» <code>--readout-num-idle</code></td><td><code>--readout-num</code></td><td><code>--readout-num-hot</code></td></tr>
+        <tr><td>Celda</td><td colspan="2"><code>--readout-cell-bg</code>, borde <code>--readout-cell-border</code></td><td>borde <code>--readout-cell-border-hot</code></td></tr>
+        <tr><td>Medidor</td><td colspan="2"><code>--meter-fill</code> sobre <code>--meter-track</code>, 8px</td><td><code>--meter-fill-hot</code></td></tr>
+        <tr><td>Tipografía</td><td colspan="3">mono 700 <code>--readout-size</code> 50px, cifras tabulares</td></tr>
+        <tr><td>Al detectar</td><td colspan="3">los controles secundarios de la vista bajan a opacidad .55</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Panel de instrumento: vacío y calibrando</h3>
+    <p class="u">La malla queda como margen alrededor de un campo liso; el texto nunca va sobre la trama. Calibrar usa ámbar, el color de «espera».</p>
+    <div class="demo-row">
+      <div class="cm-fig cm-mesh" style="height:220px"><div class="cm-empty"><svg width="32" height="32"><use href="#i-mic"/></svg><b>Escucha el zumbido</b><p>Apaga ventilador y aire. Al empezar, la app mide 3 s de silencio.</p></div></div>
+      <div class="cm-fig cm-mesh" style="height:220px"><div class="cm-empty cal"><svg width="32" height="32"><use href="#i-ear"/></svg><b>Midiendo el silencio…</b><p>No hables ni te muevas.</p><div class="bar"><i style="width:62%"></i></div></div></div>
+    </div>
+
+    <h3>Marca de cámara: la malla se cierra</h3>
+    <p class="u">La firma del mundo. Una celda hexagonal coral sobre la mota y sus 6 vecinas en menta; late (se tupe un 8%) cada 180 ms. En Vigilar, lo que aún no se confirma es una celda menta pequeña. La lupa lleva borde coral.</p>
+    <div class="demo-row">
+      <canvas class="sm" id="mark" width="520" height="520" aria-label="Marca hexagonal de detección"></canvas>
+      <div class="tw"><table><thead><tr><th>Parte</th><th>Token</th><th>Medida</th></tr></thead><tbody>
+        <tr><td>Celda del mosquito</td><td><code>--mark-cell</code></td><td>radio 17px, trazo 3px</td></tr>
+        <tr><td>Vecinas</td><td><code>--mark-neighbour</code> al 55%</td><td>trazo 1.5px</td></tr>
+        <tr><td>Pendiente (Vigilar)</td><td><code>--mark-pending</code> al 85%</td><td>radio 9px, trazo 2px</td></tr>
+        <tr><td>Lupa</td><td><code>--mark-lupa-border</code></td><td>112px, borde 2px</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Barrido 360°: el mosquitero visto desde abajo</h3>
+    <p class="u">El aro y 12 paños cosidos. Cada paño se tupe según el zumbido que llega de ese lado; el más fuerte se rellena de coral. La muesca blanca sobre el aro es hacia dónde miras.</p>
+    <div class="demo-row">
+      <canvas class="sm" id="sweep" width="600" height="600" aria-label="Barrido de ejemplo con el zumbido hacia el sureste"></canvas>
+      <div class="tw"><table><thead><tr><th>Parte</th><th>Token</th></tr></thead><tbody>
+        <tr><td>Aro</td><td><code>--sweep-hoop</code>, 6px</td></tr>
+        <tr><td>Costuras</td><td><code>--sweep-seam</code>, 2px</td></tr>
+        <tr><td>Paño visitado</td><td><code>--mesh-thread</code>, opacidad 0.12 + 0.88·nivel</td></tr>
+        <tr><td>Paño más fuerte</td><td><code>--sweep-best</code>, relleno sólido</td></tr>
+        <tr><td>Rumbo actual</td><td><code>--color-text</code>, muesca triangular</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Desplegable de ayuda</h3>
+    <div class="spec">
+      <details class="cm-details" open><summary>Cómo usarlo<svg width="20" height="20"><use href="#i-chev"/></svg></summary><div><ol><li>Apaga ventilador y aire acondicionado.</li><li>Pulsa «Escuchar» y quédate quieto 3 s.</li></ol></div></details>
+      <div class="tw"><table><tbody>
+        <tr><td>Caja</td><td><code>--panel-bg</code>, borde <code>--panel-border</code>, radio <code>--panel-radius</code></td></tr>
+        <tr><td>Resumen</td><td>48px de alto, chevrón <code>--color-text-mute</code> que gira 180° en <code>--motion-base</code></td></tr>
+        <tr><td>Números de paso</td><td><code>--color-accent</code>, 700, misma familia que el texto</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Fila de registro</h3>
+    <div class="spec">
+      <ol class="cm-log">
+        <li><span class="ic"><svg width="18" height="18"><use href="#i-wave"/></svg></span><span class="tx">Zumbido de 572 Hz<time>23:41:08</time></span><span></span></li>
+        <li><span class="ic land"><svg width="18" height="18"><use href="#i-pin"/></svg></span><span class="tx">Mosquito posado<time>23:44:52</time></span><span class="shot cm-mesh"></span></li>
+      </ol>
+      <div class="tw"><table><tbody>
+        <tr><td>Icono zumbido</td><td>celda hexagonal <code>--color-accent-fill</code>, trazo <code>--color-accent</code></td></tr>
+        <tr><td>Icono posado</td><td><code>--color-surface-raised</code>, trazo <code>--color-detect</code></td></tr>
+        <tr><td>Hora</td><td>mono 13px <code>--color-text-mute</code></td></tr>
+        <tr><td>Foto</td><td>52px, radio 8px, borde <code>--color-line-strong</code></td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3>Navegación inferior</h3>
+    <div class="spec">
+      <div class="phone"><div class="cm-nav" role="tablist" aria-label="Secciones" data-tabs>
+        <button role="tab" aria-selected="true"><span class="pill"><svg width="22" height="22"><use href="#i-mic"/></svg></span>Escuchar</button>
+        <button role="tab" aria-selected="false"><span class="pill"><svg width="22" height="22"><use href="#i-cam"/></svg></span>Cámara</button>
+        <button role="tab" aria-selected="false"><span class="pill"><svg width="22" height="22"><use href="#i-log"/></svg><span class="badge">3</span></span>Registro</button>
+        <button role="tab" aria-selected="false"><span class="pill"><svg width="22" height="22"><use href="#i-tip"/></svg></span>Consejos</button>
+      </div></div>
+      <div class="tw"><table><tbody>
+        <tr><td>Barra</td><td><code>--nav-bg</code>, borde superior <code>--nav-border</code>, más el margen seguro inferior</td></tr>
+        <tr><td>Pestaña</td><td><code>--nav-fg</code> → elegida <code>--nav-fg-on</code></td></tr>
+        <tr><td>Píldora elegida</td><td><code>--nav-pill-on</code>, icono <code>--nav-icon-on</code></td></tr>
+        <tr><td>Insignia</td><td>cuenta detecciones: <code>--nav-badge-bg</code> / <code>--nav-badge-fg</code>, mono</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap st-light" id="docs">
+  <h2>Componentes de documento, de día</h2>
+  <p>Los mismos tokens en el tema claro. Lo que en la app es coral aquí sólo aparece en datos de mosquito; las advertencias usan ámbar.</p>
+  <h3>Tabla con etiquetas</h3>
+  <div class="tw"><table class="cm-table"><thead><tr><th>Sistema</th><th>Qué hace</th><th style="text-align:right">Precio</th></tr></thead><tbody>
+    <tr><td><b>Bzigo Iris</b></td><td><span class="cm-tag ok">Señala</span> con láser clase 1</td><td class="n">US$139–299</td></tr>
+    <tr><td><b>Photon Matrix</b></td><td><span class="cm-tag no">Mata</span> con láser dirigido</td><td class="n">≈ US$1,000</td></tr>
+    <tr><td><b>Proyectos Raspberry Pi</b></td><td><span class="cm-tag mid">Prototipo</span> con servos</td><td class="n">US$150–400</td></tr>
+  </tbody></table></div>
+  <p class="src">Regla de cabecera <code>--table-head-rule</code> 2px; filas <code>--table-row-rule</code>; etiquetas <code>--tag-ok</code>, <code>--tag-no</code> (neutra: no es una detección), <code>--tag-mid</code>.</p>
+  <h3>Panel, opción recomendada y seguridad</h3>
+  <div class="demo-row">
+    <div class="cm-panel"><b>Mínimo</b><div class="big">US$370</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve en la oscuridad y avisa con foto.</p></div>
+    <div class="cm-panel pick"><b>Recomendado</b><div class="big">US$510</div><p class="dim" style="font-size:14.5px;margin:6px 0 0">Ve, confirma y señala con láser seguro.</p></div>
+    <div class="cm-safe"><h4>Láser: sólo clase 1 o 2</h4><p style="margin:0;font-size:15px">Nunca apuntar a la altura de los ojos; corte automático si hay movimiento grande.</p></div>
+  </div>
+  <p class="src">Panel <code>--panel-bg</code>/<code>--panel-border</code>; recomendado <code>--panel-pick-border</code> doble; caja de seguridad <code>--safe-border</code> 2px y título <code>--safe-title</code>.</p>
+
+  <h2 id="reglas">Reglas que el sistema no negocia</h2>
+  <ol>
+    <li><b>Coral es el mosquito.</b> Sólo detecciones, la celda de la cámara, el paño más fuerte, la insignia de detecciones y los datos de mosquito. Ni botones, ni errores, ni advertencias.</li>
+    <li><b>Mono es para medir.</b> Hz, horas, precios y cuentas. Nunca títulos, pasos ni etiquetas de texto.</li>
+    <li><b>Color plano.</b> Sin degradados ni brillos; la única textura es la malla, y nunca debajo de un texto.</li>
+    <li><b>Noche sin encandilar.</b> La app no tiene fondo claro; el botón principal es menta oscuro con borde, no un bloque luminoso.</li>
+    <li><b>Una mano.</b> Todo control mide al menos <code>--button-height</code> 48px; la acción principal va abajo y ocupa el ancho.</li>
+  </ol>
+  <footer class="src"><p>Regenerar los tokens: <code>node ~/.claude/skills/design-system/scripts/generate-tokens.cjs --config sistema/tokens.json -o sistema/tokens.css</code>. Comprobar que no haya valores escritos a mano: <code>node ~/.claude/skills/design-system/scripts/validate-tokens.cjs --dir sistema</code>.</p></footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s), css = (el, v) => getComputedStyle(el).getPropertyValue(v).trim();
+// muestras de primitivos
+const groups = { noche: [900, 800, 700, 600, 500], tul: [100, 300, 400], menta: [300, 600, 700, 800], coral: [400, 700], ambar: [300, 800], lino: [50, 100, 200, 300, 400], tinta: [900, 600], verde: [700] };
+$('#sw').innerHTML = Object.entries(groups).flatMap(([g, ks]) => ks.map(k => { const n = `--primitive-color-${g}-${k}`; return `<div><i style="background:var(${n})"></i><span>${g}-${k}<br>${css(document.documentElement, n)}</span></div>`; })).join('');
+// contraste en vivo
+const lum = hex => { const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const day = document.documentElement, night = $('#app');
+const pairs = [['--color-text', '--color-bg', 'Texto principal'], ['--color-text-dim', '--color-bg', 'Texto secundario'], ['--color-text-mute', '--color-surface', 'Pistas, horas'], ['--color-accent', '--color-bg', 'Sistema, enlaces, foco'], ['--color-detect', '--color-bg', 'Detección'], ['--color-warn', '--color-bg', 'Calibrar, seguridad'], ['--primary-fg', '--primary-bg', 'Botón principal'], ['--nav-badge-fg', '--nav-badge-bg', 'Insignia']];
+const cell = (el, f, b) => { const r = ratio(css(el, f), css(el, b)); return `<td class="n ${r >= 4.5 ? 'ok' : 'bad'}">${r.toFixed(1)}</td>`; };
+$('#ctr').innerHTML = pairs.map(([f, b, u]) => `<tr><td><code>${f}</code></td><td><code>${b}</code></td>${cell(day, f, b)}${cell(night, f, b)}<td>${u}</td></tr>`).join('');
+// controles vivos
+document.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); });
+document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+document.querySelectorAll('[data-tabs]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b)); });
+$('#lvlIn').oninput = e => { const v = +e.target.value, hot = v > 40, on = v > 2;
+  $('#rdN').textContent = on ? v : '–'; $('#rdN').className = 'cm-num' + (on ? '' : ' idle'); $('#rd').classList.toggle('hot', hot); $('#rdB').style.width = v + '%';
+  $('#rdS').textContent = hot ? (v > 60 ? 'Muy cerca' : 'Te acercas') : on ? 'Escuchando…' : 'Listo para escuchar';
+  $('#rdF').innerHTML = hot ? '<span class="m">564 Hz</span> · mosquito hembra' : on ? 'Sin zumbido por ahora' : 'Cercanía de 0 a 100'; };
+// dibujos con los tokens de noche
+const T = n => css(night, n);
+const hex = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); };
+const mk = $('#mark').getContext('2d');
+(function drawMark() {
+  const W = 520, t = 1 - 0.08 * (0.5 + 0.5 * Math.sin(performance.now() / 180)), r = 56 * t, dx = 1.5 * r, dy = Math.sqrt(3) / 2 * r;
+  mk.fillStyle = T('--color-surface-raised'); mk.fillRect(0, 0, W, W);
+  mk.fillStyle = T('--color-text-dim'); mk.beginPath(); mk.ellipse(260, 268, 7, 16, 0, 0, 7); mk.fill();
+  mk.lineJoin = 'round'; mk.globalAlpha = .55; mk.strokeStyle = T('--mark-neighbour'); mk.lineWidth = 4;
+  for (const [ax, ay] of [[0, -2 * dy], [0, 2 * dy], [dx, -dy], [dx, dy], [-dx, -dy], [-dx, dy]]) { hex(mk, 260 + ax, 260 + ay, r); mk.stroke(); }
+  mk.globalAlpha = .85; mk.strokeStyle = T('--mark-pending'); mk.lineWidth = 5; hex(mk, 80, 440, 28); mk.stroke();
+  mk.globalAlpha = 1; mk.strokeStyle = T('--mark-cell'); mk.lineWidth = 8; hex(mk, 260, 260, r); mk.stroke();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(drawMark);
+})();
+const sw = $('#sweep').getContext('2d'), W = 600, R = W / 2 - 46;
+const tile = document.createElement('canvas'); tile.width = 24; tile.height = 28; { const x = tile.getContext('2d'); x.strokeStyle = T('--mesh-thread'); x.lineWidth = 1.4; x.beginPath(); for (const oy of [0, 13.86]) { x.moveTo(0, 6.93 + oy); x.lineTo(4, oy); x.lineTo(12, oy); x.lineTo(16, 6.93 + oy); x.lineTo(12, 13.86 + oy); x.lineTo(4, 13.86 + oy); x.closePath(); x.moveTo(16, 6.93 + oy); x.lineTo(24, 6.93 + oy); } x.stroke(); }
+const pat = sw.createPattern(tile, 'repeat'), lv = [.1, .15, .35, .7, 1, .55, .2, .1, .05, .08, .1, .12], best = 4;
+sw.translate(W / 2, W / 2);
+lv.forEach((k, j) => { const a0 = (j * 30 - 90) * Math.PI / 180; sw.beginPath(); sw.moveTo(0, 0); sw.arc(0, 0, R, a0, a0 + Math.PI / 6); sw.closePath();
+  if (j === best) { sw.fillStyle = T('--sweep-best'); sw.fill(); return; }
+  sw.globalAlpha = .12 + .88 * k; sw.fillStyle = pat; sw.fill(); sw.globalAlpha = 1; });
+sw.strokeStyle = T('--sweep-seam'); sw.lineWidth = 2; for (let j = 0; j < 12; j++) { const a = j * Math.PI / 6; sw.beginPath(); sw.moveTo(0, 0); sw.lineTo(Math.sin(a) * R, -Math.cos(a) * R); sw.stroke(); }
+sw.strokeStyle = T('--sweep-hoop'); sw.lineWidth = 6; sw.beginPath(); sw.arc(0, 0, R, 0, 7); sw.stroke();
+sw.fillStyle = T('--color-text-dim'); sw.font = '700 26px "Atkinson Hyperlegible Mono",monospace'; sw.textAlign = 'center'; sw.textBaseline = 'middle';
+[['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, a]) => { const r = a * Math.PI / 180; sw.fillText(t, Math.sin(r) * (R + 28), -Math.cos(r) * (R + 28)); });
+sw.rotate(110 * Math.PI / 180); sw.fillStyle = T('--color-text'); sw.beginPath(); sw.moveTo(0, -R + 16); sw.lineTo(-11, -R - 10); sw.lineTo(11, -R - 10); sw.closePath(); sw.fill();
+}
+</script>
+</body>
+</html>

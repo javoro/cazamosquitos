@@ -1,0 +1,79 @@
+/* Cazamosquitos · documentos (modo Read).
+   El mismo mosquitero que la app, de día: tul sobre lino crudo, tinta verde, coral sólo para el mosquito,
+   ámbar sólo para precaución (seguridad del láser, lo que actúa en el cuarto).
+   El mundo vive en el marco (cabecera de noche con dobladillo de malla, bandas de noche, títulos);
+   la columna de lectura queda tranquila. Si el sistema pide oscuro, el documento pasa a la noche de la app. */
+:root{
+  color-scheme:light dark;
+  --fondo:light-dark(#efeee8,#0c1412);--panel:light-dark(#e5e3db,#121d1a);
+  --linea:light-dark(#cfccc1,#263632);--linea-2:light-dark(#a7a397,#3a524b);
+  --tinta:light-dark(#13201c,#e2ebe6);--tinta-2:light-dark(#44574f,#adc0b7);
+  --verde:light-dark(#22614b,#86d1ad);--verde-tinte:light-dark(rgba(34,97,75,.09),rgba(134,209,173,.12));
+  --coral:light-dark(#b3412a,#ff7f61);--ambar:light-dark(#86570a,#e9c46a);
+  /* la noche: igual en ambos temas */
+  --noche:#0c1412;--noche-2:#121d1a;--noche-3:#1a2925;--hilo:#263632;--hilo-2:#3a524b;
+  --tul:#e2ebe6;--tul-2:#adc0b7;--tul-3:#8aa096;--menta:#86d1ad;--coral-n:#ff7f61;--ambar-n:#e9c46a;
+  --malla:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2386d1ad' stroke-opacity='.3' stroke-width='1'/%3E%3C/svg%3E");
+  --malla-pie:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13.86'%3E%3Cpath d='M0 6.93L4 0h8l4 6.93-4 6.93H4zM16 6.93h8' fill='none' stroke='%2322614b' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E");
+  --ui:"Atkinson Hyperlegible Next",system-ui,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--malla-pie:var(--malla)}}
+:root[data-theme=dark]{--malla-pie:var(--malla)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.6 var(--ui);overflow-x:clip;caret-color:var(--verde)}
+::selection{background:var(--verde-tinte);color:var(--tinta)}
+*{scrollbar-color:var(--linea-2) transparent}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(5vw,16px)}
+
+/* cabecera: la noche con el dobladillo del mosquitero */
+.mast{background:var(--noche-2);color:var(--tul);position:relative;padding-bottom:14px}
+.mast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:var(--malla) 0 0/24px 13.86px;border-top:1px solid var(--hilo)}
+.mast .wrap{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;min-height:60px;padding-block:10px}
+.mast .brand{display:flex;align-items:center;gap:10px;font:800 18px/1 var(--ui);color:var(--tul);text-decoration:none;margin-right:auto}
+.mast nav{display:flex;gap:4px;flex-wrap:wrap}
+.mast nav a{color:var(--tul-2);text-decoration:none;font-size:15px;font-weight:600;padding:8px 10px;border-radius:6px}
+.mast nav a:hover{color:var(--tul);background:var(--noche-3)}
+.mast nav a[aria-current=page]{color:var(--tul);box-shadow:inset 0 -2px 0 var(--menta);border-radius:0}
+.mast a:focus-visible{outline:2px solid var(--menta);outline-offset:2px}
+
+h1{font:800 clamp(32px,5.2vw,50px)/1.06 var(--ui);letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance;max-width:21ch}
+h2{font:800 clamp(23px,2.6vw,27px)/1.15 var(--ui);letter-spacing:-.01em;margin:60px 0 12px;text-wrap:balance;max-width:34ch}
+h3{font:700 18px/1.3 var(--ui);margin:20px 0 6px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:19.5px;line-height:1.55;max-width:62ch}
+.top{padding-top:clamp(32px,5vw,60px)}
+a{color:var(--verde);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--verde);outline-offset:2px;border-radius:2px}
+code{font:14.5px var(--mono);background:var(--panel);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.m{font-family:var(--mono);font-size:.92em}
+
+/* banda de noche: donde viven los datos en vivo y los diagramas */
+.night{background:var(--noche);color:var(--tul);margin-top:36px;padding:34px 0 30px;border-block:1px solid var(--hilo)}
+.night h2{color:var(--tul);margin:0 0 6px;font-size:22px}
+.night .wrap>p{color:var(--tul-2);font-size:15.5px;margin-bottom:20px}
+
+/* tablas */
+.tw{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--linea)}
+thead th{font-weight:700;color:var(--tinta-2);font-size:14px;border-bottom:2px solid var(--verde)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.tag.ok,.v.y{color:var(--verde)}.tag.no,.v.no{color:var(--tinta-2)}.tag.mid{color:var(--tinta-2);border-style:dashed}
+.v{white-space:nowrap;font-weight:700}
+
+/* bloques */
+.panel{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:18px}
+.panel h3{margin-top:0}
+.panel p{font-size:15.5px;margin-bottom:8px}
+.panel.pick{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde)}
+.dim{color:var(--tinta-2)}
+
+footer{margin:64px 0 40px;padding-top:26px;position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--malla-pie) 0 0/24px 13.86px}
+.src{font-size:14px;color:var(--tinta-2)}.src a{color:var(--tinta-2)}
+
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linea)}.stack td{border:0;padding:3px 0 3px 8em;position:relative;text-align:left;white-space:normal}.stack td::before{content:attr(data-l);position:absolute;left:0;top:5px;width:7.5em;color:var(--tinta-2);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

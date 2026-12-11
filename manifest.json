@@ -4,7 +4,7 @@
   "description": "Localiza mosquitos en una habitación con el micrófono y la cámara del celular.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#16121d",
-  "theme_color": "#16121d",
+  "background_color": "#0c1412",
+  "theme_color": "#121d1a",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
