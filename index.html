@@ -11,16 +11,16 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* Cazamosquitos: instrumento de campo nocturno.
    Modo Operate: la herramienta desaparece en la tarea. Oscuro porque se usa de noche en un cuarto apagado.
-   Una familia (Inter) para la UI; Archivo sólo en el nombre y la lectura principal.
+   Una familia (Atkinson Hyperlegible Next: hecha para leerse bien medio dormido y con poca luz) para la UI; Archivo sólo en el nombre y la lectura principal.
    Rojo = acción principal y detección. Lila = estados tranquilos y datos. */
 :root{
   --bg:#16121d;--surface:#201a2a;--surface-2:#2a2336;--line:#3a3147;--line-2:#4b4060;
   --ink:#f3eee6;--dim:#b8aec6;--mute:#8e839f;
-  --red:#ff4d4d;--red-press:#e63c3c;--red-tint:rgba(255,77,77,.14);
+  --red:#ff4d4d;--red-fill:#d62f2f;--red-press:#c02626;--red-tint:rgba(255,77,77,.14);
   --lil:#a993ff;--lil-tint:rgba(169,147,255,.16);--ok:#7fe0b6;
   --r:14px;--r-sm:10px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
@@ -28,13 +28,13 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
 ::selection{background:rgba(255,77,77,.35);color:#fff}
 *{scrollbar-color:var(--line-2) transparent;scrollbar-width:thin}
 header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) var(--s4) 10px}
-header h1{font:800 20px/1 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+header h1{font:800 20px/1 Archivo,"Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--s4) var(--s5)}
-h2{font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:var(--s2) 0 var(--s3)}
+h2{font:700 20px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.01em;margin:var(--s2) 0 var(--s3)}
 .view{display:none;flex-direction:column;gap:var(--s4)}
 .view.on{display:flex}
 .view>*{flex:none}
@@ -54,8 +54,8 @@ h2{font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:var
 
 /* lectura */
 .readout{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s4);align-items:center}
-.num{font:800 56px/1 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right;transition:color .2s ease-out}
-.num.idle{color:var(--line-2)}
+.num{font:800 56px/1 Archivo,"Atkinson Hyperlegible Next",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right;transition:color .2s ease-out}
+.num.idle{color:#6f6582}
 .num.hot{color:var(--red)}
 .st{font-weight:600;font-size:18px;line-height:1.25}
 .st.hot{color:var(--red)}
@@ -66,13 +66,13 @@ h2{font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:var
 .meter .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:var(--s1)}
 
 /* controles */
-button{font:600 16px/1.2 Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);min-height:48px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:background-color .15s ease-out,border-color .15s ease-out,transform .1s ease-out}
+button{font:600 16px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink);cursor:pointer;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);min-height:48px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:background-color .15s ease-out,border-color .15s ease-out,transform .1s ease-out}
 button svg{flex:none}
 button:hover{background:var(--surface-2)}
 button:active{transform:scale(.98)}
 button:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
 button:disabled{opacity:.5;cursor:progress}
-.primary{width:100%;min-height:56px;font-size:17px;background:var(--red);border-color:var(--red);color:#fff;border-radius:var(--r)}
+.primary{width:100%;min-height:56px;font-size:17px;background:var(--red-fill);border-color:var(--red-fill);color:#fff;border-radius:var(--r)}
 .primary:hover{background:var(--red-press);border-color:var(--red-press)}
 .primary.stop{background:var(--surface);border-color:var(--red);color:var(--red)}
 .primary.stop:hover{background:var(--red-tint)}
@@ -82,7 +82,7 @@ button[aria-pressed=true]{background:var(--lil-tint);border-color:var(--lil);col
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
 .seg button{border:0;background:none;min-height:44px;border-radius:8px;color:var(--dim);font-size:15px;flex-direction:column;gap:0;padding:0 var(--s2)}
-.seg button small{font:400 12px/1.2 Inter,system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.seg button small{font:400 12px/1.2 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
 .seg button[aria-checked=true]{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .seg button[aria-checked=true] small{color:var(--dim)}
 .field{display:flex;flex-direction:column;gap:var(--s2)}
@@ -144,7 +144,7 @@ nav button:hover{background:none;color:var(--dim)}
 nav .pill{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background-color .2s ease-out}
 nav button[aria-selected=true]{color:var(--ink)}
 nav button[aria-selected=true] .pill{background:var(--red-tint);color:var(--red)}
-nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
+nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red-fill);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
 
 @media(min-width:720px){main{max-width:640px;margin:0 auto;width:100%}nav{justify-content:center;grid-template-columns:repeat(4,120px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -348,7 +348,7 @@ function drawWfOverlay() {
   c.strokeStyle = 'rgba(255,69,69,.55)'; c.setLineDash([6 * d, 6 * d]); c.lineWidth = d;
   for (const y of [y0, y1]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   c.setLineDash([]);
-  c.font = `${13 * d}px Inter,system-ui,sans-serif`; c.fillStyle = '#b4a9c2';
+  c.font = `600 ${13 * d}px "Atkinson Hyperlegible Next",system-ui,sans-serif`; c.fillStyle = '#b4a9c2';
   c.textBaseline = 'middle';
   for (const f of [200, 500, 1000, 2000]) {
     const y = clamp(fy(f, H), 12 * d, H - 12 * d), t = f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', w = c.measureText(t).width + 12 * d;
@@ -514,7 +514,7 @@ function drawPolar(done) {
   c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
   c.strokeStyle = '#3a3147'; c.lineWidth = 2;
   for (const r of [R / 3, 2 * R / 3, R]) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
-  c.fillStyle = '#b4a9c2'; c.font = '26px Inter,system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#b4a9c2'; c.font = '600 26px "Atkinson Hyperlegible Next",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
   [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, a]) => { const r = a * Math.PI / 180; c.fillText(t, Math.sin(r) * (R + 22), -Math.cos(r) * (R + 22)); });
   const v = s.bins.filter(x => x != null), lo = Math.min(0, ...v), hi = Math.max(lo + 10, ...v);
   s.bins.forEach((x, i) => {
