@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cazamosquitos</title>
+<meta name="description" content="Localiza mosquitos en una habitación con el micrófono y la cámara del celular.">
+<meta name="theme-color" content="#16121d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  herramienta nocturna, directa, sin adornos
+   IDEA   un detector de campo: el instrumento que un entomólogo llevaría de noche
+   PICTURE la lectura en vivo (espectro del zumbido / vista de cámara con marcas) ocupa la pantalla
+   COLOUR fondo ciruela noche, tinta hueso, rojo sangre de acento, lila para lo tranquilo
+   TYPE   Archivo 800 + Inter
+   LAYOUT una pantalla: título breve, instrumento, controles al pulgar, pestañas abajo */
+:root{--bg:#16121d;--panel:#211b2b;--line:#3a3147;--ink:#f3eee6;--dim:#b4a9c2;--red:#ff4545;--lil:#a993ff;--ok:#7ee0b5;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px}
+h1{font:800 22px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0;flex:1}
+h2{font:800 20px/1.1 Archivo,system-ui,sans-serif;margin:0 0 8px}
+main{flex:1;overflow-y:auto;padding:0 16px 16px}
+.view{display:none;flex-direction:column;gap:12px}
+.view.on{display:flex}
+.fig{position:relative;background:#0d0a12;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wf{height:min(42vh,340px)}
+#cam{height:min(56vh,480px)}
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end}
+.big{font:800 clamp(44px,13vw,72px)/1 Archivo,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.st{font-weight:600;font-size:18px}
+.st.hot{color:var(--red)}.st.calm{color:var(--lil)}
+.meter{height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);overflow:hidden;grid-column:1/-1}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lil),var(--red));transition:width .12s}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
+button:active{transform:translateY(1px)}
+button[disabled]{opacity:.45}
+.note{color:var(--dim);font-size:14px;margin:0}
+.lab{position:absolute;left:8px;font-size:13px;color:var(--dim);pointer-events:none}
+#polar{width:100%;max-width:340px;aspect-ratio:1;align-self:center;display:none}
+#lupa{position:absolute;right:10px;top:10px;left:auto;bottom:auto;width:120px;height:120px;border:2px solid var(--red);border-radius:10px;background:#000;display:none}
+#camMsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;background:rgba(13,10,18,.78);padding:6px 10px;border-radius:8px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--panel)}
+nav button{border:0;border-radius:0;background:none;min-height:56px;font-size:14px;color:var(--dim);padding:0 4px}
+nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+ol.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ol.log li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+ol.log time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
+ol.log img{width:56px;height:56px;border-radius:8px;object-fit:cover;margin-left:auto}
+.tips li{margin-bottom:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+@media(min-width:900px){main{max-width:880px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#ff4545" stroke-width="4"/><path d="M32 8v12M32 44v12M8 32h12M44 32h12" stroke="#ff4545" stroke-width="4"/><ellipse cx="32" cy="34" rx="4" ry="8" fill="#f3eee6"/><path d="M29 28l-9-8M35 28l9-8" stroke="#a993ff" stroke-width="3" stroke-linecap="round"/></svg>
+  <h1>Cazamosquitos</h1>
+</header>
+<main>
+  <!-- ESCUCHAR -->
+  <section class="view on" id="v-oir" aria-label="Escuchar">
+    <div class="fig" id="wf"><canvas id="wfc"></canvas><canvas id="wfo"></canvas></div>
+    <div class="readout">
+      <div class="big" id="lvl">--</div>
+      <div><div class="st calm" id="ost">Pulsa «Escuchar» en una habitación en silencio</div><div class="note" id="ofq">Zumbido: — Hz</div></div>
+      <div class="meter"><i id="lvlBar"></i></div>
+    </div>
+    <div class="row">
+      <button class="go" id="bOir">Escuchar</button>
+      <button id="bCal" disabled>Recalibrar ruido</button>
+      <button id="bSweep" disabled>Barrido 360°</button>
+      <select id="sBand" aria-label="Especie objetivo">
+        <option value="250,1000">Todas (250–1000 Hz)</option>
+        <option value="380,800">Aedes / dengue (380–800 Hz)</option>
+        <option value="250,520">Culex / común (250–520 Hz)</option>
+      </select>
+    </div>
+    <canvas id="polar" width="680" height="680"></canvas>
+    <p class="note" id="sweepTxt">Cómo usarlo: apaga ventilador y aire, calibra 3 s en silencio y camina despacio por la habitación con el micrófono por delante. El número sube al acercarte al zumbido. En «Barrido 360°» pega el celular al pecho y gira lento sobre ti mismo: tu cuerpo tapa el sonido de atrás y la app marca de dónde llega más fuerte.</p>
+  </section>
+
+  <!-- BUSCAR -->
+  <section class="view" id="v-ver" aria-label="Buscar con cámara">
+    <div class="fig" id="cam"><canvas id="camc"></canvas><canvas id="lupa" width="240" height="240"></canvas><div id="camMsg">La cámara marca motas oscuras pequeñas sobre paredes y techo claros.</div></div>
+    <div class="row">
+      <button class="go" id="bVer">Buscar en paredes</button>
+      <button class="go" id="bVig">Vigilar (celular fijo)</button>
+      <button id="bTorch" disabled>Linterna</button>
+      <button id="bIgn" disabled>Ignorar marcas actuales</button>
+    </div>
+    <p class="note"><b>Buscar:</b> recorre despacio paredes y techo con la linterna en ángulo rasante; una marca roja que se mantiene es candidata, mírala en la lupa. <b>Vigilar:</b> apoya el celular apuntando a una pared o techo claro junto a tu cama; avisa (vibración + registro con foto) cuando algo pequeño se posa.</p>
+  </section>
+
+  <!-- REGISTRO -->
+  <section class="view" id="v-log" aria-label="Registro">
+    <h2>Registro de esta noche</h2>
+    <ol class="log" id="log"></ol>
+    <p class="note" id="logEmpty">Aún no hay detecciones. Los zumbidos y mosquitos posados aparecerán aquí con la hora.</p>
+    <div class="row"><button id="bClr">Borrar registro</button></div>
+  </section>
+
+  <!-- CONSEJOS -->
+  <section class="view" id="v-tip" aria-label="Consejos">
+    <h2>Dónde se esconden</h2>
+    <ul class="tips">
+      <li>Tras picar, el mosquito descansa cerca: pared a 1–2 m de la cama, esquinas altas, detrás de cortinas, bajo muebles y en ropa oscura colgada.</li>
+      <li>Prefieren superficies oscuras y sombreadas. Una pared clara con luz rasante (linterna casi paralela a la pared) los hace resaltar por su sombra.</li>
+      <li>Truco de la lámpara: apaga todo, deja una sola luz junto a una pared blanca y espera 5–10 min en «Vigilar».</li>
+      <li>Para escuchar: silencio total, micrófono inferior del celular hacia delante. Un mosquito se oye a menos de ~1 m; sirve para confirmar que está en el cuarto y acercarse.</li>
+      <li>Las apps de «ultrasonido repelente» no funcionan: los estudios no muestran efecto. Esta app no repele, localiza.</li>
+    </ul>
+    <details><summary>Cómo funciona</summary>
+      <p class="note">El oído busca un tono estable entre 250 y 1000 Hz (el batido de alas de la hembra, con su armónico al doble) que sobresalga del ruido medido al calibrar, y descarta voces y motores que tienen su tono base por debajo. La cámara compara cada píxel con su entorno (o, en Vigilar, con el fondo aprendido) y conserva sólo manchas de 2–90 píxeles que persisten varios cuadros. Todo se procesa en el celular; nada se envía.</p>
+    </details>
+  </section>
+</main>
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-v="oir">Escuchar</button>
+  <button role="tab" aria-selected="false" data-v="ver">Cámara</button>
+  <button role="tab" aria-selected="false" data-v="log">Registro <span id="nEv"></span></button>
+  <button role="tab" aria-selected="false" data-v="tip">Consejos</button>
+</nav>
+<script>
+{
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+let wake = null;
+const keepAwake = async on => { try { if (on && !wake && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); if (!on && wake) { wake.release(); wake = null; } } catch (e) {} };
+
+/* ---------- pestañas ---------- */
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
+  for (const x of document.querySelectorAll('nav button')) x.setAttribute('aria-selected', x === b);
+  for (const v of document.querySelectorAll('.view')) v.classList.toggle('on', v.id === 'v-' + b.dataset.v);
+  if (b.dataset.v === 'oir') sizeWf();
+};
+
+/* ---------- registro ---------- */
+let events = [];
+try { events = JSON.parse(localStorage.getItem('cm-ev') || '[]'); } catch (e) {}
+const hhmm = t => new Date(t).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function renderLog() {
+  const ol = $('#log'); ol.textContent = '';
+  for (const e of events.slice().reverse()) {
+    const li = document.createElement('li');
+    const t = document.createElement('time'); t.textContent = hhmm(e.t);
+    const s = document.createElement('span'); s.textContent = e.txt;
+    li.append(t, s);
+    if (e.img) { const im = new Image(); im.src = e.img; im.alt = 'Recorte de la detección'; li.append(im); }
+    ol.append(li);
+  }
+  $('#logEmpty').style.display = events.length ? 'none' : '';
+  $('#nEv').textContent = events.length ? '(' + events.length + ')' : '';
+}
+function addEvent(txt, img) {
+  events.push({ t: Date.now(), txt, img });
+  if (events.length > 60) events.shift();
+  try { localStorage.setItem('cm-ev', JSON.stringify(events)); } catch (e) { try { localStorage.setItem('cm-ev', JSON.stringify(events.map(x => ({ t: x.t, txt: x.txt })))); } catch (e2) {} }
+  renderLog();
+}
+$('#bClr').onclick = () => { events = []; try { localStorage.removeItem('cm-ev'); } catch (e) {} renderLog(); };
+renderLog();
+
+/* ============ OÍDO: detector acústico del batido de alas ============ */
+const A = { run: false, band: [250, 1000], conf: 0, lvl: 0, f0: 0, fHist: [], lastEv: -1e9, wasDet: false, sweep: null };
+const FMIN = 150, FMAX = 2000;
+const wfc = $('#wfc'), wfo = $('#wfo');
+let wctx = wfc.getContext('2d');
+
+function sizeWf() {
+  const r = wfc.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (!r.width) return;
+  for (const c of [wfc, wfo]) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  wctx = wfc.getContext('2d'); wctx.fillStyle = '#0d0a12'; wctx.fillRect(0, 0, wfc.width, wfc.height);
+  drawWfOverlay();
+}
+const fy = (f, H) => H - (Math.log(f / FMIN) / Math.log(FMAX / FMIN)) * H;
+function drawWfOverlay() {
+  const c = wfo.getContext('2d'), W = wfo.width, H = wfo.height, d = devicePixelRatio || 1;
+  c.clearRect(0, 0, W, H);
+  const y0 = fy(A.band[1], H), y1 = fy(A.band[0], H);
+  c.fillStyle = 'rgba(255,69,69,.07)'; c.fillRect(0, y0, W, y1 - y0);
+  c.strokeStyle = 'rgba(255,69,69,.55)'; c.setLineDash([6 * d, 6 * d]); c.lineWidth = d;
+  for (const y of [y0, y1]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.setLineDash([]);
+  c.font = `${13 * d}px Inter,system-ui,sans-serif`; c.fillStyle = '#b4a9c2';
+  for (const f of [200, 500, 1000, 2000]) { const y = fy(f, H); c.fillText(f + ' Hz', 8 * d, clamp(y - 4 * d, 14 * d, H - 4 * d)); }
+  c.fillStyle = '#ff8a8a'; c.fillText('zona del zumbido', W - 130 * d, y0 + 16 * d);
+}
+const heat = v => { // 0..1 -> color
+  const s = [[13, 10, 18], [60, 40, 120], [169, 147, 255], [255, 69, 69], [255, 240, 225]];
+  const x = clamp(v, 0, 0.999) * (s.length - 1), i = Math.floor(x), t = x - i;
+  return s[i].map((c, j) => Math.round(c + (s[i + 1][j] - c) * t));
+};
+
+async function startAudio() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  const an = ctx.createAnalyser();
+  an.fftSize = 8192; an.smoothingTimeConstant = 0.55; an.minDecibels = -130; an.maxDecibels = 0;
+  ctx.createMediaStreamSource(stream).connect(an);
+  Object.assign(A, { stream, ctx, an, bin: ctx.sampleRate / an.fftSize, db: new Float32Array(an.frequencyBinCount), run: true });
+  A.kTop = Math.min(A.db.length - 1, Math.ceil(2400 / A.bin));
+  A.ex = new Float32Array(A.kTop + 1);
+  calibrate();
+  sizeWf();
+  requestAnimationFrame(audioLoop);
+}
+function stopAudio() {
+  A.run = false;
+  if (A.stream) A.stream.getTracks().forEach(t => t.stop());
+  if (A.ctx) A.ctx.close();
+  A.stream = A.ctx = null;
+}
+function calibrate() {
+  A.floor = new Float32Array(A.kTop + 1); A.calN = 0; A.calUntil = performance.now() + 3000;
+  A.conf = 0; A.lvl = 0; A.fHist = [];
+  $('#ost').textContent = 'Midiendo el ruido de fondo… silencio 3 s'; $('#ost').className = 'st calm';
+}
+
+function audioLoop() {
+  if (!A.run) return;
+  requestAnimationFrame(audioLoop);
+  const { an, db, bin, kTop, ex, floor } = A;
+  an.getFloatFrequencyData(db);
+  for (let k = 0; k <= kTop; k++) if (!(db[k] > -160)) db[k] = -160;
+  if (performance.now() < A.calUntil) { // promedio del fondo
+    A.calN++; for (let k = 0; k <= kTop; k++) floor[k] += (db[k] - floor[k]) / A.calN;
+    return;
+  }
+  if (A.calN && A.calUntil) { A.calUntil = 0; $('#ost').textContent = 'Escuchando…'; }
+  for (let k = 0; k <= kTop; k++) ex[k] = db[k] - floor[k] - 3;
+  const k0 = Math.ceil(A.band[0] / bin), k1 = Math.floor(A.band[1] / bin);
+  let kp = k0;
+  for (let k = k0; k <= k1; k++) if (ex[k] > ex[kp]) kp = k;
+  const band = Array.from(ex.subarray(k0, k1 + 1)).sort((a, b) => a - b);
+  const med = band[band.length >> 1];
+  const win = (c, w) => { let m = -99; for (let k = Math.max(1, c - w); k <= Math.min(kTop, c + w); k++) m = Math.max(m, ex[k]); return m; };
+  const peak = ex[kp], tonal = peak - Math.max(0, med);
+  const harm = win(kp * 2, 3);
+  // interpolación parabólica para afinar la frecuencia
+  const a = db[kp - 1], b = db[kp], c = db[kp + 1], den = a - 2 * b + c;
+  const f0 = (kp + (den ? 0.5 * (a - c) / den : 0)) * bin;
+  let conf = tonal > 8 ? clamp((tonal - 8) / 14, 0, 1) : 0;
+  if (harm < 4) conf *= 0.6;
+  // un mosquito no tiene energía por debajo de su tono base: si la hay, es una voz o un motor más grave
+  let low = -99; for (let k = Math.max(1, Math.round(kp * 0.28)); k <= Math.round(kp * 0.8); k++) low = Math.max(low, ex[k]);
+  if (low > 6 && low > peak - 12) conf *= 0.2;
+  if (conf > 0.3) { A.fHist.push(f0); if (A.fHist.length > 20) A.fHist.shift(); } else if (A.fHist.length) A.fHist.shift();
+  let stable = false;
+  if (A.fHist.length > 6) { // el batido de alas es un tono estable; la voz cambia de altura
+    const m = A.fHist.reduce((s, x) => s + x, 0) / A.fHist.length;
+    const sd = Math.sqrt(A.fHist.reduce((s, x) => s + (x - m) ** 2, 0) / A.fHist.length);
+    stable = sd < 30;
+  }
+  if (!stable) conf *= 0.6;
+  A.conf += (conf - A.conf) * 0.15;
+  const det = A.conf > 0.42;
+  const prox = det ? clamp(peak / 35, 0, 1) * 100 : 0;
+  A.lvl += (prox - A.lvl) * (prox > A.lvl ? 0.25 : 0.05);
+  if (det) A.f0 = A.f0 ? A.f0 + (f0 - A.f0) * 0.2 : f0;
+  if (!det) for (let k = 0; k <= kTop; k++) floor[k] += (db[k] - floor[k]) * 0.002; // adapta el fondo lentamente
+  if (A.sweep && A.heading != null) {
+    const s = A.sweep, i = Math.floor(((A.heading % 360) + 360) % 360 / 10);
+    s.bins[i] = Math.max(s.bins[i] ?? -99, peak); s.seen.add(i);
+    drawPolar();
+  }
+  // lectura
+  $('#lvl').textContent = det || A.lvl > 2 ? Math.round(A.lvl) : '0';
+  $('#lvlBar').style.width = A.lvl + '%';
+  const st = $('#ost');
+  if (det) { st.textContent = A.lvl > 60 ? '¡Muy cerca!' : A.lvl > 30 ? 'Zumbido: te acercas' : 'Zumbido detectado, lejos'; st.className = 'st hot'; $('#ofq').textContent = 'Zumbido: ' + Math.round(A.f0) + ' Hz · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'mosquito hembra'); }
+  else { st.textContent = 'Escuchando… sin zumbido'; st.className = 'st calm'; }
+  const now = performance.now();
+  if (det && now - (A.lastVib || 0) > 1600 - A.lvl * 12) { buzz(40); A.lastVib = now; }
+  if (det && !A.wasDet && now - A.lastEv > 8000) { addEvent('Zumbido de ' + Math.round(f0) + ' Hz'); A.lastEv = now; }
+  A.wasDet = det;
+  // cascada (espectrograma)
+  const W = wfc.width, H = wfc.height, step = Math.max(2, Math.round(devicePixelRatio || 1) * 2);
+  if (!W) return;
+  wctx.drawImage(wfc, step, 0, W - step, H, 0, 0, W - step, H);
+  const img = wctx.createImageData(step, H);
+  for (let y = 0; y < H; y++) {
+    const f = FMIN * Math.pow(FMAX / FMIN, (H - y) / H);
+    const k = Math.min(kTop, Math.round(f / bin));
+    const [r, g, bb] = heat(ex[k] / 32);
+    for (let x = 0; x < step; x++) { const o = (y * step + x) * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = bb; img.data[o + 3] = 255; }
+  }
+  wctx.putImageData(img, W - step, 0);
+  if (det) { wctx.fillStyle = '#fff'; wctx.fillRect(W - step, fy(f0, H) - 2, step, 4); }
+}
+
+$('#bOir').onclick = async () => {
+  if (A.run) { stopAudio(); keepAwake(false); $('#bOir').textContent = 'Escuchar'; $('#bCal').disabled = $('#bSweep').disabled = true; $('#ost').textContent = 'En pausa'; return; }
+  try {
+    await startAudio(); keepAwake(true);
+    $('#bOir').textContent = 'Detener'; $('#bCal').disabled = $('#bSweep').disabled = false;
+  } catch (e) { $('#ost').textContent = 'No hay acceso al micrófono: ' + e.message; }
+};
+$('#bCal').onclick = calibrate;
+$('#sBand').onchange = e => { A.band = e.target.value.split(',').map(Number); A.fHist = []; drawWfOverlay(); };
+
+/* ---- barrido 360° con la brújula ---- */
+const onOri = e => { const h = e.webkitCompassHeading ?? (e.alpha != null ? 360 - e.alpha : null); if (h != null) A.heading = h; };
+$('#bSweep').onclick = async () => {
+  if (A.sweep) { finishSweep(); return; }
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  A.heading = null;
+  window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri);
+  A.sweep = { bins: Array(36).fill(null), seen: new Set() };
+  $('#polar').style.display = 'block'; $('#bSweep').textContent = 'Terminar barrido';
+  $('#sweepTxt').textContent = 'Gira despacio una vuelta completa (unos 20 s) con el celular pegado al pecho.';
+  drawPolar();
+  setTimeout(() => { if (A.sweep && A.heading == null) $('#sweepTxt').textContent = 'Este dispositivo no da la orientación (brújula). Usa el número: camina hacia donde sube.'; }, 2500);
+};
+function finishSweep() {
+  window.removeEventListener('deviceorientationabsolute', onOri); window.removeEventListener('deviceorientation', onOri);
+  const s = A.sweep; A.sweep = null; $('#bSweep').textContent = 'Barrido 360°';
+  const vals = s.bins.map((v, i) => [v, i]).filter(x => x[0] != null);
+  if (vals.length < 12) { $('#sweepTxt').textContent = 'Barrido incompleto: gira una vuelta entera.'; return; }
+  vals.sort((a, b) => b[0] - a[0]);
+  const mean = vals.reduce((t, x) => t + x[0], 0) / vals.length;
+  const best = vals[0][1] * 10 + 5, card = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(best / 45) % 8];
+  $('#sweepTxt').textContent = vals[0][0] - mean > 4
+    ? `El zumbido llega más fuerte hacia ${best}° (${card}), ${Math.round(vals[0][0] - mean)} dB sobre el promedio. Camina hacia allí y repite.`
+    : 'No hay una dirección clara: el mosquito está lejos o el sonido rebota. Acércate a otra zona y repite.';
+  s.done = best; A.lastSweep = s; drawPolar(s);
+}
+function drawPolar(done) {
+  const s = done || A.sweep, cv = $('#polar'), c = cv.getContext('2d'), W = cv.width, R = W / 2 - 40;
+  c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2);
+  c.strokeStyle = '#3a3147'; c.lineWidth = 2;
+  for (const r of [R / 3, 2 * R / 3, R]) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
+  c.fillStyle = '#b4a9c2'; c.font = '26px Inter,system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([t, a]) => { const r = a * Math.PI / 180; c.fillText(t, Math.sin(r) * (R + 22), -Math.cos(r) * (R + 22)); });
+  const v = s.bins.filter(x => x != null), lo = Math.min(0, ...v), hi = Math.max(lo + 10, ...v);
+  s.bins.forEach((x, i) => {
+    if (x == null) return;
+    const r = R * clamp((x - lo) / (hi - lo), 0.04, 1), a0 = (i * 10 - 90 - 4.5) * Math.PI / 180;
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a0, a0 + 9 * Math.PI / 180); c.closePath();
+    c.fillStyle = s.done != null && Math.abs(i * 10 + 5 - s.done) < 1 ? '#ff4545' : '#a993ff'; c.fill();
+  });
+  if (A.heading != null && !done) { const r = A.heading * Math.PI / 180; c.strokeStyle = '#f3eee6'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(r) * R, -Math.cos(r) * R); c.stroke(); }
+  c.restore();
+}
+
+/* ============ OJO: buscar / vigilar con la cámara ============ */
+const V = { run: false, mode: null, tracks: [], nextId: 1, bg: null, warm: 0, torch: false };
+const camc = $('#camc'), lupa = $('#lupa');
+const proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
+const video = document.createElement('video'); video.playsInline = true; video.muted = true;
+
+async function startCam(mode) {
+  if (V.run) stopCam();
+  V.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  video.srcObject = V.stream; await video.play();
+  V.track = V.stream.getVideoTracks()[0];
+  const caps = (V.track.getCapabilities && V.track.getCapabilities()) || {};
+  $('#bTorch').disabled = !caps.torch;
+  V.W = 320; V.H = Math.round(320 * video.videoHeight / video.videoWidth) || 180;
+  proc.width = V.W; proc.height = V.H;
+  const N = V.W * V.H;
+  Object.assign(V, { mode, run: true, g: new Float32Array(N), I: new Float64Array((V.W + 1) * (V.H + 1)), mask: new Uint8Array(N), lab: new Int32Array(N), bg: null, warm: 0, tracks: [], ignore: [] });
+  $('#bIgn').disabled = false;
+  $('#bVer').textContent = mode === 'buscar' ? 'Detener' : 'Buscar en paredes';
+  $('#bVig').textContent = mode === 'vigilar' ? 'Detener' : 'Vigilar (celular fijo)';
+  msg(mode === 'buscar' ? 'Recorre la pared despacio. Marca roja estable = candidato.' : 'Aprendiendo la escena… no muevas el celular.');
+  keepAwake(true);
+  camTick();
+}
+function stopCam() {
+  V.run = false; if (V.stream) V.stream.getTracks().forEach(t => t.stop());
+  V.stream = null; lupa.style.display = 'none';
+  $('#bVer').textContent = 'Buscar en paredes'; $('#bVig').textContent = 'Vigilar (celular fijo)';
+  $('#bTorch').disabled = $('#bIgn').disabled = true; keepAwake(false);
+}
+const msg = t => { $('#camMsg').textContent = t; };
+
+function blobs(W, H, mask, lab, maxSide) { // componentes conexas pequeñas
+  lab.fill(0); const out = []; const st = [];
+  for (let i = 0; i < W * H; i++) {
+    if (!mask[i] || lab[i]) continue;
+    let n = 0, sx = 0, sy = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; st.push(i); lab[i] = 1;
+    while (st.length) {
+      const j = st.pop(), x = j % W, y = (j / W) | 0; n++; sx += x; sy += y;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const k of [j - 1, j + 1, j - W, j + W]) if (k >= 0 && k < W * H && mask[k] && !lab[k] && Math.abs((k % W) - x) <= 1) { lab[k] = 1; st.push(k); }
+    }
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    if (n >= 2 && n <= 90 && w <= maxSide && h <= maxSide) out.push({ x: sx / n, y: sy / n, n, w, h });
+  }
+  return out;
+}
+
+function camTick() {
+  if (!V.run) return;
+  setTimeout(camTick, 80); // ~12 cuadros/s bastan
+  if (video.readyState < 2) return;
+  const { W, H, g, I, mask, lab } = V;
+  pctx.drawImage(video, 0, 0, W, H);
+  const d = pctx.getImageData(0, 0, W, H).data;
+  for (let i = 0, o = 0; i < W * H; i++, o += 4) g[i] = 0.3 * d[o] + 0.59 * d[o + 1] + 0.11 * d[o + 2];
+  let cands = [], warn = '';
+  if (V.mode === 'buscar') {
+    // media local con imagen integral; mota = píxel bastante más oscuro que su entorno
+    const W1 = W + 1;
+    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += g[y * W + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; } }
+    const r = 7;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const xa = Math.max(0, x - r), xb = Math.min(W, x + r + 1), ya = Math.max(0, y - r), yb = Math.min(H, y + r + 1);
+      const m = (I[yb * W1 + xb] - I[ya * W1 + xb] - I[yb * W1 + xa] + I[ya * W1 + xa]) / ((xb - xa) * (yb - ya));
+      const i = y * W + x; mask[i] = m > 50 && m - g[i] > Math.max(16, 0.14 * m) ? 1 : 0;
+    }
+    cands = blobs(W, H, mask, lab, 12);
+    if (cands.length > 60) { warn = 'Superficie con mucha textura: apunta a una pared lisa y clara.'; cands = []; }
+  } else {
+    if (!V.bg || V.warm < 15) { // aprende el fondo
+      if (!V.bg) V.bg = Float32Array.from(g); else for (let i = 0; i < g.length; i++) V.bg[i] += (g[i] - V.bg[i]) * 0.3;
+      V.warm++; drawCam([]); return;
+    }
+    let changed = 0;
+    for (let i = 0; i < g.length; i++) {
+      const df = V.bg[i] - g[i]; mask[i] = df > Math.max(14, 0.13 * V.bg[i]) ? 1 : 0;
+      if (Math.abs(df) > 30) changed++;
+    }
+    if (changed > g.length * 0.08) { V.bg = null; V.warm = 0; V.tracks = []; msg('Cambió la luz o se movió el celular: volviendo a aprender la escena…'); drawCam([]); return; }
+    cands = blobs(W, H, mask, lab, 28);
+    for (let i = 0; i < g.length; i++) if (!mask[i]) V.bg[i] += (g[i] - V.bg[i]) * 0.02;
+  }
+  cands = cands.filter(c => !V.ignore.some(z => Math.hypot(z.x - c.x, z.y - c.y) < 6));
+  // seguimiento cuadro a cuadro
+  const R = V.mode === 'buscar' ? 12 : 8;
+  for (const t of V.tracks) t.hit = false;
+  for (const c of cands) {
+    let best = null, bd = R;
+    for (const t of V.tracks) { const dd = Math.hypot(t.x - c.x, t.y - c.y); if (!t.hit && dd < bd) { bd = dd; best = t; } }
+    if (best) { best.path += bd; Object.assign(best, { x: c.x, y: c.y, n: c.n, hit: true, miss: 0 }); best.hits++; }
+    else V.tracks.push({ id: V.nextId++, x: c.x, y: c.y, x0: c.x, y0: c.y, n: c.n, hits: 1, miss: 0, path: 0, hit: true });
+  }
+  V.tracks = V.tracks.filter(t => t.hit || ++t.miss < 5);
+  const conf = V.tracks.filter(t => t.hits >= (V.mode === 'buscar' ? 5 : 8));
+  if (V.mode === 'vigilar') {
+    for (const t of conf) {
+      const still = Math.hypot(t.x - t.x0, t.y - t.y0) < 4 || t.path / t.hits < 1.5;
+      if (still && !t.logged) { t.logged = true; buzz([120, 80, 120]); addEvent('Algo se posó en la superficie vigilada', snap(t, 160)); }
+    }
+    const fly = V.tracks.filter(t => t.hits >= 3 && t.path / t.hits > 3);
+    warn = conf.some(t => t.logged) ? 'Mosquito posado: mira el círculo rojo y la lupa.' : fly.length ? 'Movimiento pequeño en la escena…' : 'Vigilando. Te avisaré si algo pequeño se posa.';
+  } else if (!warn) warn = conf.length ? conf.length + (conf.length > 1 ? ' candidatos' : ' candidato') + ': confirma en la lupa antes de dar el golpe.' : 'Sin candidatos aquí. Sigue recorriendo despacio.';
+  msg(warn);
+  drawCam(conf);
+}
+function snap(t, size) { // recorte en resolución completa
+  try {
+    const k = video.videoWidth / V.W, c = document.createElement('canvas'); c.width = c.height = 120;
+    c.getContext('2d').drawImage(video, t.x * k - size / 2, t.y * k - size / 2, size, size, 0, 0, 120, 120);
+    return c.toDataURL('image/jpeg', 0.7);
+  } catch (e) { return null; }
+}
+function drawCam(conf) {
+  const r = camc.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (camc.width !== Math.round(r.width * dpr)) { camc.width = Math.round(r.width * dpr); camc.height = Math.round(r.height * dpr); }
+  const c = camc.getContext('2d'), CW = camc.width, CH = camc.height, vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.min(CW / vw, CH / vh), ox = (CW - vw * s) / 2, oy = (CH - vh * s) / 2, k = vw / V.W;
+  c.fillStyle = '#000'; c.fillRect(0, 0, CW, CH); c.drawImage(video, ox, oy, vw * s, vh * s);
+  const pulse = 1 + 0.15 * Math.sin(performance.now() / 150);
+  c.lineWidth = 3 * dpr;
+  for (const t of V.tracks) if (t.hits >= 3 && !conf.includes(t)) { c.strokeStyle = 'rgba(169,147,255,.8)'; c.beginPath(); c.arc(ox + t.x * k * s, oy + t.y * k * s, 10 * dpr, 0, 7); c.stroke(); }
+  c.strokeStyle = '#ff4545';
+  for (const t of conf) { c.beginPath(); c.arc(ox + t.x * k * s, oy + t.y * k * s, 18 * dpr * pulse, 0, 7); c.stroke(); }
+  const best = conf.slice().sort((a, b) => b.hits - a.hits)[0];
+  if (best) {
+    lupa.style.display = 'block'; const lc = lupa.getContext('2d'), z = 90;
+    lc.drawImage(video, best.x * k - z / 2, best.y * k - z / 2, z, z, 0, 0, lupa.width, lupa.height);
+  } else lupa.style.display = 'none';
+}
+$('#bVer').onclick = () => (V.run && V.mode === 'buscar') ? stopCam() : startCam('buscar').catch(e => msg('No hay acceso a la cámara: ' + e.message));
+$('#bVig').onclick = () => (V.run && V.mode === 'vigilar') ? stopCam() : startCam('vigilar').catch(e => msg('No hay acceso a la cámara: ' + e.message));
+$('#bTorch').onclick = async () => { try { V.torch = !V.torch; await V.track.applyConstraints({ advanced: [{ torch: V.torch }] }); V.bg = null; V.warm = 0; } catch (e) { msg('Esta cámara no permite controlar la linterna.'); } };
+$('#bIgn').onclick = () => { V.ignore.push(...V.tracks.map(t => ({ x: t.x, y: t.y }))); V.tracks = []; msg('Marcas actuales ignoradas.'); };
+
+addEventListener('resize', sizeWf);
+sizeWf();
+if (!navigator.mediaDevices) { $('#ost').textContent = 'Abre la app desde https:// para usar micrófono y cámara.'; }
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.__cm = { A, V };
+}
+</script>
+</body>
+</html>
