@@ -71,6 +71,22 @@ ol.ph p{font-size:16px}
 .safe ul{margin:0;padding-left:1.2em}.safe li{margin-bottom:6px;max-width:70ch}
 .src{font-size:14px;color:var(--dim)}.src a{color:var(--dim)}
 footer{margin:56px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
+
+table.quote td.r,table.quote th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.quote tr.ph td{font-weight:700;padding-top:22px;border-bottom:2px solid var(--ink)}
+table.quote tr.ph td span{font-weight:400;color:var(--dim);font-size:14px;margin-left:8px}
+table.quote tr.sub td{font-weight:700;border-bottom:0}
+table.quote td small{display:block;color:var(--dim);font-size:13px}
+table.quote td small a{color:var(--dim)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.tier{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.tier.pick{border-color:var(--lil);box-shadow:inset 0 0 0 1px var(--lil)}
+.tier h4{margin:0 0 4px;font-size:16px}
+.tier .big{font:800 clamp(30px,4vw,38px)/1.1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tier p{font-size:14.5px;margin:6px 0 0;color:var(--dim)}
+.tier .base{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table.quote thead{display:none}table.quote tr:not(.ph):not(.sub){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}table.quote tr:not(.ph):not(.sub) td{border:0;padding:0}table.quote td.use{grid-column:1/-1;color:var(--dim);font-size:14px}table.quote td.q,table.quote td.u{display:none}table.quote tr.sub{display:flex;justify-content:space-between}}
 @media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.arrow{height:30px}.arrow svg{transform:rotate(90deg)}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;text-align:left}.stack td::before{content:attr(data-l);color:var(--dim);font-size:13px}}
@@ -131,7 +147,7 @@ footer{margin:56px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
       <p class="verdict">Para empezar esta semana</p></div>
     <div class="card pick"><h3>B. Centro local (Raspberry Pi 5)</h3>
       <p>Cámara infrarroja, torreta con puntero láser seguro y micrófonos conectados a la Pi; el celular sólo recibe avisos y muestra el plano.</p>
-      <p><b>Costo:</b> unos US$200–300. <b>Límite:</b> hay que armar y entrenar el modelo.</p>
+      <p><b>Costo:</b> unos US$400 con la torreta (ver cotización). <b>Límite:</b> hay que armar y entrenar el modelo.</p>
       <p class="verdict">Recomendado</p></div>
     <div class="card"><h3>C. Todo conectado al celular</h3>
       <p>Cámaras y torreta hablan directo con la app por Bluetooth o wifi.</p>
@@ -144,17 +160,29 @@ footer{margin:56px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
   <table class="stack">
     <thead><tr><th>Dispositivo</th><th>Para qué sirve</th><th>Qué tan maduro está</th><th>Costo aprox.</th></tr></thead>
     <tbody>
-      <tr><td data-l="Dispositivo"><b>Cámara sin filtro IR</b> (Raspberry Pi Camera Module 3 NoIR) + foco infrarrojo 850 nm</td><td data-l="Para qué">Ver al mosquito posado o volando a oscuras sin despertarte ni alterarlo: 850 nm es invisible para él y casi invisible para ti.</td><td data-l="Madurez"><span class="tag ok">Probado</span> en laboratorios con 100 cuadros/s</td><td class="n" data-l="Costo">US$35–50</td></tr>
+      <tr><td data-l="Dispositivo"><b>Cámara sin filtro IR</b> (Raspberry Pi Camera Module 3 NoIR) + foco infrarrojo 850 nm</td><td data-l="Para qué">Ver al mosquito posado o volando a oscuras sin despertarte ni alterarlo: 850 nm es invisible para él y casi invisible para ti.</td><td data-l="Madurez"><span class="tag ok">Probado</span> en laboratorios con 100 cuadros/s</td><td class="n" data-l="Costo">US$60–70</td></tr>
       <tr><td data-l="Dispositivo"><b>Acelerador de IA</b> (Raspberry Pi AI HAT+, Hailo)</td><td data-l="Para qué">Correr el detector de visión en tiempo real en la Pi.</td><td data-l="Madurez"><span class="tag ok">Comercial</span></td><td class="n" data-l="Costo">US$70–110</td></tr>
-      <tr><td data-l="Dispositivo"><b>Cámaras ESP32-S3</b> (XIAO ESP32S3 Sense, LILYGO T-SIMCAM)</td><td data-l="Para qué">Vigilar varias paredes; cada una avisa al centro cuando ve una mota nueva.</td><td data-l="Madurez"><span class="tag mid">Usado</span> en trampas de insectos; no hay modelo de mosquito publicado</td><td class="n" data-l="Costo">US$15–25 c/u</td></tr>
+      <tr><td data-l="Dispositivo"><b>Cámaras ESP32-S3</b> (XIAO ESP32S3 Sense, LILYGO T-SIMCAM)</td><td data-l="Para qué">Vigilar varias paredes; cada una avisa al centro cuando ve una mota nueva.</td><td data-l="Madurez"><span class="tag mid">Usado</span> en trampas de insectos; no hay modelo de mosquito publicado</td><td class="n" data-l="Costo">US$14–24 c/u</td></tr>
       <tr><td data-l="Dispositivo"><b>Arreglo de 4 micrófonos</b> (tipo ReSpeaker, o 4 INMP441 en un ESP32)</td><td data-l="Para qué">Saber que hay mosquito y de qué lado: la diferencia de tiempo de llegada entre micrófonos da la dirección.</td><td data-l="Madurez"><span class="tag mid">Investigación</span>: se hace con aves y murciélagos; con mosquitos en un cuarto casi no hay trabajos</td><td class="n" data-l="Costo">US$10–60</td></tr>
-      <tr><td data-l="Dispositivo"><b>Torreta pan-tilt</b> con módulo láser rojo clase 2 (&lt; 1 mW)</td><td data-l="Para qué">Señalar al mosquito posado para que lo aplastes.</td><td data-l="Madurez"><span class="tag ok">Simple</span>: dos servos y un ESP32</td><td class="n" data-l="Costo">US$10–20</td></tr>
-      <tr><td data-l="Dispositivo"><b>Galvanómetro</b> (espejos rápidos)</td><td data-l="Para qué">Apuntar en milisegundos para seguir a uno en vuelo.</td><td data-l="Madurez"><span class="tag mid">Avanzado</span>: calibración delicada</td><td class="n" data-l="Costo">US$60–150</td></tr>
-      <tr><td data-l="Dispositivo"><b>Segunda cámara</b> (estéreo)</td><td data-l="Para qué">Posición 3D del mosquito en vuelo.</td><td data-l="Madurez"><span class="tag mid">Laboratorio</span>: en un cuarto amueblado es difícil</td><td class="n" data-l="Costo">US$35</td></tr>
+      <tr><td data-l="Dispositivo"><b>Torreta pan-tilt</b> con módulo láser rojo clase 2 (&lt; 1 mW)</td><td data-l="Para qué">Señalar al mosquito posado para que lo aplastes.</td><td data-l="Madurez"><span class="tag ok">Simple</span>: dos servos y un ESP32; el láser certificado es lo caro</td><td class="n" data-l="Costo">US$100–115</td></tr>
+      <tr><td data-l="Dispositivo"><b>Galvanómetro</b> (espejos rápidos)</td><td data-l="Para qué">Apuntar en milisegundos para seguir a uno en vuelo.</td><td data-l="Madurez"><span class="tag mid">Avanzado</span>: calibración delicada</td><td class="n" data-l="Costo">US$85–170</td></tr>
+      <tr><td data-l="Dispositivo"><b>Segunda cámara</b> (estéreo)</td><td data-l="Para qué">Posición 3D del mosquito en vuelo.</td><td data-l="Madurez"><span class="tag mid">Laboratorio</span>: en un cuarto amueblado es difícil</td><td class="n" data-l="Costo">US$41</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="src">Precios aproximados en dólares, para orientarse; revísalos antes de comprar.</p>
+  <p class="src">Rangos de referencia; el detalle con fuente de cada precio está en la cotización.</p>
+
+
+  <h2 id="cotizacion">Cotización: el agente que ve y señala cuesta unos US$400 en piezas</h2>
+  <p>Precios de lista en dólares estadounidenses de tiendas oficiales o distribuidores, consultados en diciembre de 2026. No incluyen envío ni impuestos. La Raspberry Pi 5 subió casi al doble este año por la escasez de memoria, por eso es la pieza más cara.</p>
+  <div class="tw"><table class="quote" id="quote">
+    <thead><tr><th>Pieza</th><th>Para qué</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <h3>Presupuesto requerido</h3>
+  <div class="tiers" id="tiers"></div>
+  <p class="src">El colchón de 25% cubre envío, impuestos de importación y alguna pieza que falle; fuera de EE. UU. puede ser mayor. Los precios marcados «estimado» no tienen una cotización verificada y salen de rangos típicos de tiendas en línea. Para comparar: Bzigo Iris cuesta US$139–299 y sólo señala; Photon Matrix cuesta ≈ US$1,000 y dispara con láser potente.</p>
 
   <h2>El agente es un ciclo de control, no un chatbot</h2>
   <p>«Agente» aquí significa que trabaja solo toda la noche. El ciclo corre en el centro local en milisegundos: <b>oír</b> (el micrófono confirma que hay mosquito en el cuarto y de qué lado), <b>buscar</b> (gira la cámara hacia ese lado), <b>confirmar</b> (el modelo de visión ve una mota con forma de mosquito que se mantiene varios cuadros), <b>seguir</b> (lo rastrea si se mueve), <b>señalar</b> (láser seguro + aviso al celular) y <b>aprender</b> (guarda dónde se posan para mostrarte un mapa de calor de tu cuarto).</p>
@@ -200,5 +228,73 @@ footer{margin:56px 0 40px;padding-top:16px;border-top:1px solid var(--line)}
     <p>Diciembre de 2026. Las cifras de productos vienen de sus fabricantes o de la prensa; no hay pruebas independientes de su eficacia.</p>
   </footer>
 </div>
+<script>
+{
+const S = {
+  pi: 'https://www.engadget.com/2332116/raspberry-pi-5-price-increase/',
+  hat: 'https://www.raspberrypi.com/products/ai-hat/',
+  noir: 'https://hackster.io/products/buy/102464',
+  ws: 'https://www.waveshare.com/product/raspberry-pi/accessories/wires-power-sd-card.htm',
+  ir: 'https://www.ebay.com/itm/357489459666',
+  pt: 'https://www.adafruit.com/products/1967',
+  xiao: 'https://hackster.io/products/buy/104696',
+  las: 'https://www.rapidonline.com/picotronic-70100594-red-class-2-laser-10m-1mw-2-7-3-3vdc-30ma-650nm-wavelength-57-5872',
+  sense: 'https://makezine.com/products/boards/seeed-xiao-esp32s3-sense',
+  mic: 'https://www.robotshop.com/products/respeaker-flex-xvf3800-circular-4-microphone-array-w-xiao-esp32s3-for-robotics-embedded-applications',
+  galvo: 'https://www.ebay.com/str/sunbetter'
+};
+const P = [
+  { id: 1, name: 'Centinela con celular viejo', note: 'reutiliza lo que tienes', items: [
+    ['Android viejo con cámara', 'Vigilar la pared junto a la cama', 1, 0, null, 'el que ya tengas'],
+    ['Soporte de celular', 'Dejarlo fijo apuntando a la pared', 1, 10, null, 'estimado'],
+    ['Avisos con ntfy', 'Alertas a tu celular', 1, 0, 'https://ntfy.sh', 'gratis, código abierto']]},
+  { id: 2, name: 'Centro local que ve en la oscuridad', note: 'el cerebro', items: [
+    ['Raspberry Pi 5, 4 GB', 'Centro de procesamiento', 1, 110, S.pi, 'precio tras la subida de nov. 2026'],
+    ['Raspberry Pi AI HAT+ 13 TOPS', 'Detector de visión en tiempo real', 1, 70, S.hat, 'precio oficial'],
+    ['Camera Module 3 NoIR gran angular', 'Ver la pared a oscuras', 1, 37.95, S.noir, ''],
+    ['Cable de cámara para Pi 5', 'Conectar la cámara', 1, 3.49, S.ws, ''],
+    ['Fuente oficial 27 W', 'Alimentar Pi y acelerador', 1, 11.99, S.ws, ''],
+    ['Active Cooler oficial', 'Evitar que se caliente toda la noche', 1, 5.99, S.ws, ''],
+    ['microSD 64 GB', 'Sistema y registro', 1, 12, null, 'estimado'],
+    ['Foco infrarrojo 850 nm, 12 V', 'Luz invisible para el mosquito', 1, 29.59, S.ir, '']]},
+  { id: 3, name: 'Torreta que señala', note: 'el láser seguro', items: [
+    ['Mini pan-tilt con 2 servos (Adafruit)', 'Mover el láser en dos ejes', 1, 18.95, S.pt, ''],
+    ['Placa XIAO ESP32S3', 'Controlar servos y láser', 1, 7.49, S.xiao, ''],
+    ['Módulo láser rojo clase 2, 1 mW (Picotronic)', 'Señalar; certificado, no genérico', 1, 72, S.las, '£54.31 sin IVA, convertido'],
+    ['Cables, protoboard y caja', 'Montaje', 1, 15, null, 'estimado']]},
+  { id: 4, name: 'Oído direccional', note: 'experimental', items: [
+    ['ReSpeaker XVF3800, 4 micrófonos', 'Dirección del zumbido', 1, 65.02, S.mic, '']]},
+  { id: 5, name: 'Más ojos y seguimiento en vuelo', note: 'opcional', items: [
+    ['XIAO ESP32S3 Sense (cámara)', 'Vigilar otras paredes', 2, 13.99, S.sense, ''],
+    ['Segunda Camera Module 3 NoIR + cable', 'Visión estéreo 3D (la Pi 5 tiene dos puertos)', 1, 41.44, S.noir, ''],
+    ['Galvanómetro 20 kpps', 'Apuntar en milisegundos', 1, 89.53, S.galvo, 'rango US$85–170']]}
+];
+const usd = n => 'US$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sub = {};
+let rows = '';
+for (const ph of P) {
+  sub[ph.id] = ph.items.reduce((t, [, , q, u]) => t + q * u, 0);
+  rows += `<tr class="ph"><td colspan="5">Fase ${ph.id}: ${esc(ph.name)}<span>${esc(ph.note)}</span></td></tr>`;
+  rows += ph.items.map(([n, use, q, u, src, note]) => {
+    const meta = [note, src ? `<a href="${esc(src)}">fuente</a>` : ''].filter(Boolean).join(' · ');
+    return `<tr><td>${esc(n)}${meta ? `<small>${meta}</small>` : ''}</td><td class="use">${esc(use)}</td><td class="r q">${q}</td><td class="r u">${usd(u)}</td><td class="r">${usd(q * u)}</td></tr>`;
+  }).join('');
+  rows += `<tr class="sub"><td colspan="4">Subtotal fase ${ph.id}</td><td class="r">${usd(sub[ph.id])}</td></tr>`;
+}
+document.querySelector('#quote tbody').innerHTML = rows;
+const sum = ids => ids.reduce((t, i) => t + sub[i], 0);
+const round = n => Math.ceil(n / 10) * 10;
+const T = [
+  ['Mínimo', [1, 2], 'Ve en la oscuridad y avisa con foto. Sin láser.', false],
+  ['Recomendado', [1, 2, 3], 'Ve, confirma y señala con láser seguro.', true],
+  ['Completo', [1, 2, 3, 4, 5], 'Además oye la dirección, vigila más paredes y sigue en vuelo.', false]
+];
+document.getElementById('tiers').innerHTML = T.map(([n, ids, d, pick]) => {
+  const b = sum(ids);
+  return `<div class="tier${pick ? ' pick' : ''}"><h4>${n}</h4><div class="big">${usd(round(b * 1.25))}</div><div class="base">${usd(Math.round(b * 100) / 100)} en piezas + 25% de colchón · fases ${ids.join(', ')}</div><p>${d}</p></div>`;
+}).join('');
+}
+</script>
 </body>
 </html>
