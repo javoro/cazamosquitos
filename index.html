@@ -13,125 +13,261 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE  herramienta nocturna, directa, sin adornos
-   IDEA   un detector de campo: el instrumento que un entomólogo llevaría de noche
-   PICTURE la lectura en vivo (espectro del zumbido / vista de cámara con marcas) ocupa la pantalla
-   COLOUR fondo ciruela noche, tinta hueso, rojo sangre de acento, lila para lo tranquilo
-   TYPE   Archivo 800 + Inter
-   LAYOUT una pantalla: título breve, instrumento, controles al pulgar, pestañas abajo */
-:root{--bg:#16121d;--panel:#211b2b;--line:#3a3147;--ink:#f3eee6;--dim:#b4a9c2;--red:#ff4545;--lil:#a993ff;--ok:#7ee0b5;color-scheme:dark}
+/* Cazamosquitos: instrumento de campo nocturno.
+   Modo Operate: la herramienta desaparece en la tarea. Oscuro porque se usa de noche en un cuarto apagado.
+   Una familia (Inter) para la UI; Archivo sólo en el nombre y la lectura principal.
+   Rojo = acción principal y detección. Lila = estados tranquilos y datos. */
+:root{
+  --bg:#16121d;--surface:#201a2a;--surface-2:#2a2336;--line:#3a3147;--line-2:#4b4060;
+  --ink:#f3eee6;--dim:#b8aec6;--mute:#8e839f;
+  --red:#ff4d4d;--red-press:#e63c3c;--red-tint:rgba(255,77,77,.14);
+  --lil:#a993ff;--lil-tint:rgba(169,147,255,.16);--ok:#7fe0b6;
+  --r:14px;--r-sm:10px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-header{display:flex;align-items:center;gap:12px;padding:10px 16px}
-h1{font:800 22px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0;flex:1}
-h2{font:800 20px/1.1 Archivo,system-ui,sans-serif;margin:0 0 8px}
-main{flex:1;overflow-y:auto;padding:0 16px 16px}
-.view{display:none;flex-direction:column;gap:12px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(255,77,77,.35);color:#fff}
+*{scrollbar-color:var(--line-2) transparent;scrollbar-width:thin}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) var(--s4) 10px}
+header h1{font:800 20px/1 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--s4) var(--s5)}
+h2{font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:var(--s2) 0 var(--s3)}
+.view{display:none;flex-direction:column;gap:var(--s4)}
 .view.on{display:flex}
-.fig{position:relative;background:#0d0a12;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#wf{height:min(42vh,340px)}
-#cam{height:min(56vh,480px)}
-.readout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:end}
-.big{font:800 clamp(44px,13vw,72px)/1 Archivo,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.st{font-weight:600;font-size:18px}
-.st.hot{color:var(--red)}.st.calm{color:var(--lil)}
-.meter{height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);overflow:hidden;grid-column:1/-1}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lil),var(--red));transition:width .12s}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-button,select{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.go{background:var(--red);border-color:var(--red);color:#fff}
-button:focus-visible,select:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
-button:active{transform:translateY(1px)}
-button[disabled]{opacity:.45}
-.note{color:var(--dim);font-size:14px;margin:0}
-.lab{position:absolute;left:8px;font-size:13px;color:var(--dim);pointer-events:none}
-#polar{width:100%;max-width:340px;aspect-ratio:1;align-self:center;display:none}
-#lupa{position:absolute;right:10px;top:10px;left:auto;bottom:auto;width:120px;height:120px;border:2px solid var(--red);border-radius:10px;background:#000;display:none}
-#camMsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;background:rgba(13,10,18,.78);padding:6px 10px;border-radius:8px}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--panel)}
-nav button{border:0;border-radius:0;background:none;min-height:56px;font-size:14px;color:var(--dim);padding:0 4px}
-nav button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
-ol.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-ol.log li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
-ol.log time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
-ol.log img{width:56px;height:56px;border-radius:8px;object-fit:cover;margin-left:auto}
-.tips li{margin-bottom:8px}
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-@media(min-width:900px){main{max-width:880px;margin:0 auto;width:100%}}
-@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.view>*{flex:none}
+
+/* instrumento */
+.fig{position:relative;background:#0d0a12;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wf{height:clamp(200px,34vh,320px)}
+#cam{height:clamp(260px,48vh,480px)}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:var(--s5);text-align:center;background:#0d0a12}
+.empty svg{color:var(--lil);margin-bottom:var(--s1)}
+.empty b{font-size:17px}
+.empty p{margin:0;color:var(--dim);font-size:15px;max-width:30ch}
+.empty .bar{width:min(220px,70%);height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:var(--s2)}
+.empty .bar i{display:block;height:100%;width:0;background:var(--lil)}
+[hidden]{display:none!important}
+
+/* lectura */
+.readout{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s4);align-items:center}
+.num{font:800 56px/1 Archivo,Inter,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right;transition:color .2s ease-out}
+.num.idle{color:var(--line-2)}
+.num.hot{color:var(--red)}
+.st{font-weight:600;font-size:18px;line-height:1.25}
+.st.hot{color:var(--red)}
+.sub{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;margin-top:2px}
+.meter{grid-column:1/-1;margin-top:var(--s3)}
+.meter .track{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--lil),var(--red));transition:width .15s ease-out}
+.meter .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:var(--s1)}
+
+/* controles */
+button{font:600 16px/1.2 Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);min-height:48px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:background-color .15s ease-out,border-color .15s ease-out,transform .1s ease-out}
+button svg{flex:none}
+button:hover{background:var(--surface-2)}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
+button:disabled{opacity:.5;cursor:progress}
+.primary{width:100%;min-height:56px;font-size:17px;background:var(--red);border-color:var(--red);color:#fff;border-radius:var(--r)}
+.primary:hover{background:var(--red-press);border-color:var(--red-press)}
+.primary.stop{background:var(--surface);border-color:var(--red);color:var(--red)}
+.primary.stop:hover{background:var(--red-tint)}
+.pair{display:flex;gap:var(--s2)}
+.pair>*{flex:1 1 0}
+button[aria-pressed=true]{background:var(--lil-tint);border-color:var(--lil);color:var(--ink)}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
+.seg button{border:0;background:none;min-height:44px;border-radius:8px;color:var(--dim);font-size:15px;flex-direction:column;gap:0;padding:0 var(--s2)}
+.seg button small{font:400 12px/1.2 Inter,system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.seg button[aria-checked=true]{background:var(--surface-2);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.seg button[aria-checked=true] small{color:var(--dim)}
+.field{display:flex;flex-direction:column;gap:var(--s2)}
+.field>span{font-size:14px;color:var(--dim)}
+
+.msg{font-size:15px;color:var(--dim);margin:0;min-height:1.5em}
+.msg.warn{color:var(--ink)}
+
+/* barrido */
+.sweep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);align-items:center}
+#polar{width:100%;max-width:300px;aspect-ratio:1}
+.sweep p{margin:0;font-size:15px;text-align:center;max-width:36ch}
+
+/* cámara */
+#lupa{position:absolute;right:10px;top:10px;left:auto;bottom:auto;width:112px;height:112px;border:2px solid var(--red);border-radius:var(--r-sm);background:#000;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#camMsg{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;line-height:1.35;background:rgba(13,10,18,.82);padding:8px 12px;border-radius:var(--r-sm);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ayuda */
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:48px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s4);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{color:var(--mute);transition:transform .2s ease-out;margin-left:auto}
+details[open] summary svg{transform:rotate(180deg)}
+summary:focus-visible{outline:3px solid var(--lil);outline-offset:-3px;border-radius:var(--r)}
+details>div{padding:0 var(--s4) var(--s4);color:var(--dim);font-size:15px}
+details ol,details ul{margin:0;padding-left:1.2em}
+details li{margin-bottom:var(--s2)}
+details li::marker{color:var(--red)}
+
+/* registro */
+.loghead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.loghead h2{margin:var(--s2) 0 0}
+.loghead span{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+ol.log{list-style:none;margin:0;padding:0}
+ol.log li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+ol.log .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--lil-tint);color:var(--lil)}
+ol.log .ic.land{background:var(--red-tint);color:var(--red)}
+ol.log .tx{font-size:15px}
+ol.log time{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+ol.log img{width:52px;height:52px;border-radius:var(--r-sm);object-fit:cover;border:1px solid var(--line)}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s2);padding:var(--s6) var(--s4);color:var(--dim)}
+.blank svg{color:var(--line-2)}
+.blank b{color:var(--ink);font-size:17px}
+.blank p{margin:0 0 var(--s2);max-width:32ch;font-size:15px}
+.confirm{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.confirm span{flex:1 1 100%;font-size:15px}
+.danger{border-color:var(--red);color:var(--red)}
+
+/* consejos */
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:var(--s3)}
+.tips li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--s3);align-items:start;font-size:15px;color:var(--dim)}
+.tips li b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
+.tips svg{color:var(--lil);margin-top:2px}
+
+/* navegación */
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surface);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;background:none;min-height:56px;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mute);padding:0;border-radius:var(--r-sm)}
+nav button:hover{background:none;color:var(--dim)}
+nav .pill{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:15px;transition:background-color .2s ease-out}
+nav button[aria-selected=true]{color:var(--ink)}
+nav button[aria-selected=true] .pill{background:var(--red-tint);color:var(--red)}
+nav .badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
+
+@media(min-width:720px){main{max-width:640px;margin:0 auto;width:100%}nav{justify-content:center;grid-template-columns:repeat(4,120px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4l-3 4v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-9L7 7z"/><path d="M12 14v2"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6a17 17 0 0 1-3 3.4M6.6 7.6A17 17 0 0 0 2.5 12c1 1.5 4.5 6 9.5 6 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-wall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v6M15 10v5M9 15v5"/></symbol>
+  <symbol id="i-lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l3 8H5z"/><path d="M12 11v8M8 21h8"/></symbol>
+  <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S14 18 12 19.5 7 20 7 17"/><path d="M10 9a2 2 0 1 1 4 0c0 1.5-2 2-2 3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+</svg>
 <header>
-  <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#ff4545" stroke-width="4"/><path d="M32 8v12M32 44v12M8 32h12M44 32h12" stroke="#ff4545" stroke-width="4"/><ellipse cx="32" cy="34" rx="4" ry="8" fill="#f3eee6"/><path d="M29 28l-9-8M35 28l9-8" stroke="#a993ff" stroke-width="3" stroke-linecap="round"/></svg>
+  <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="#ff4d4d" stroke-width="4"/><path d="M32 6v12M32 46v12M6 32h12M46 32h12" stroke="#ff4d4d" stroke-width="4"/><ellipse cx="32" cy="34" rx="4" ry="8" fill="#f3eee6"/><path d="M29 28l-9-8M35 28l9-8" stroke="#a993ff" stroke-width="3" stroke-linecap="round"/></svg>
   <h1>Cazamosquitos</h1>
 </header>
 <main>
   <!-- ESCUCHAR -->
   <section class="view on" id="v-oir" aria-label="Escuchar">
-    <div class="fig" id="wf"><canvas id="wfc"></canvas><canvas id="wfo"></canvas></div>
-    <div class="readout">
-      <div class="big" id="lvl">--</div>
-      <div><div class="st calm" id="ost">Pulsa «Escuchar» en una habitación en silencio</div><div class="note" id="ofq">Zumbido: — Hz</div></div>
-      <div class="meter"><i id="lvlBar"></i></div>
+    <div class="fig" id="wf">
+      <canvas id="wfc"></canvas><canvas id="wfo"></canvas>
+      <div class="empty" id="wfEmpty"><svg width="32" height="32"><use href="#i-mic"/></svg><b>Escucha el zumbido</b><p>Apaga ventilador y aire. Al empezar, la app mide 3 s de silencio.</p></div>
+      <div class="empty" id="wfCal" hidden><svg width="32" height="32"><use href="#i-ear"/></svg><b>Midiendo el silencio…</b><p>No hables ni te muevas.</p><div class="bar"><i id="calBar"></i></div></div>
     </div>
-    <div class="row">
-      <button class="go" id="bOir">Escuchar</button>
-      <button id="bCal" disabled>Recalibrar ruido</button>
-      <button id="bSweep" disabled>Barrido 360°</button>
-      <select id="sBand" aria-label="Especie objetivo">
-        <option value="250,1000">Todas (250–1000 Hz)</option>
-        <option value="380,800">Aedes / dengue (380–800 Hz)</option>
-        <option value="250,520">Culex / común (250–520 Hz)</option>
-      </select>
+    <div class="readout" aria-live="polite">
+      <div class="num idle" id="lvl" aria-label="Cercanía">0</div>
+      <div><div class="st" id="ost">Listo para escuchar</div><div class="sub" id="ofq">Cercanía de 0 a 100</div></div>
+      <div class="meter" aria-hidden="true"><div class="track"><i id="lvlBar"></i></div><div class="ends"><span>Lejos</span><span>Cerca</span></div></div>
     </div>
-    <canvas id="polar" width="680" height="680"></canvas>
-    <p class="note" id="sweepTxt">Cómo usarlo: apaga ventilador y aire, calibra 3 s en silencio y camina despacio por la habitación con el micrófono por delante. El número sube al acercarte al zumbido. En «Barrido 360°» pega el celular al pecho y gira lento sobre ti mismo: tu cuerpo tapa el sonido de atrás y la app marca de dónde llega más fuerte.</p>
+    <button class="primary" id="bOir"><svg width="20" height="20"><use href="#i-play"/></svg><span>Escuchar</span></button>
+    <div class="pair" id="oirMore" hidden>
+      <button id="bCal"><svg width="18" height="18"><use href="#i-redo"/></svg>Recalibrar</button>
+      <button id="bSweep"><svg width="18" height="18"><use href="#i-compass"/></svg><span>Barrido 360°</span></button>
+    </div>
+    <div class="sweep" id="sweepBox" hidden>
+      <canvas id="polar" width="600" height="600"></canvas>
+      <p id="sweepTxt">Pega el celular al pecho y gira despacio una vuelta completa, unos 20 s.</p>
+    </div>
+    <div class="field">
+      <span id="bandLab">Especie que buscas · Aedes transmite dengue; Culex es el común</span>
+      <div class="seg" role="radiogroup" aria-labelledby="bandLab" id="segBand">
+        <button role="radio" aria-checked="true" data-band="250,1000">Todas<small>250–1000 Hz</small></button>
+        <button role="radio" aria-checked="false" data-band="380,800">Aedes<small>380–800 Hz</small></button>
+        <button role="radio" aria-checked="false" data-band="250,520">Culex<small>250–520 Hz</small></button>
+      </div>
+    </div>
+    <details id="helpOir"><summary>Cómo usarlo<svg width="20" height="20"><use href="#i-chev"/></svg></summary><div><ol>
+      <li>Apaga ventilador y aire acondicionado; sin silencio no hay zumbido que oír.</li>
+      <li>Pulsa «Escuchar» y quédate quieto 3 s mientras mide el ruido del cuarto.</li>
+      <li>Camina despacio con el borde inferior del celular (el micrófono) por delante. El número sube al acercarte. El alcance es de alrededor de 1 m.</li>
+      <li>«Barrido 360°»: celular pegado al pecho, gira sobre ti mismo. Tu cuerpo tapa el sonido de atrás y la brújula marca de dónde llega más fuerte.</li>
+    </ol></div></details>
   </section>
 
-  <!-- BUSCAR -->
-  <section class="view" id="v-ver" aria-label="Buscar con cámara">
-    <div class="fig" id="cam"><canvas id="camc"></canvas><canvas id="lupa" width="240" height="240"></canvas><div id="camMsg">La cámara marca motas oscuras pequeñas sobre paredes y techo claros.</div></div>
-    <div class="row">
-      <button class="go" id="bVer">Buscar en paredes</button>
-      <button class="go" id="bVig">Vigilar (celular fijo)</button>
-      <button id="bTorch" disabled>Linterna</button>
-      <button id="bIgn" disabled>Ignorar marcas actuales</button>
+  <!-- CÁMARA -->
+  <section class="view" id="v-ver" aria-label="Cámara">
+    <div class="seg" role="radiogroup" aria-label="Modo de cámara" id="segMode">
+      <button role="radio" aria-checked="true" data-mode="buscar">Buscar<small>celular en la mano</small></button>
+      <button role="radio" aria-checked="false" data-mode="vigilar">Vigilar<small>celular apoyado</small></button>
     </div>
-    <p class="note"><b>Buscar:</b> recorre despacio paredes y techo con la linterna en ángulo rasante; una marca roja que se mantiene es candidata, mírala en la lupa. <b>Vigilar:</b> apoya el celular apuntando a una pared o techo claro junto a tu cama; avisa (vibración + registro con foto) cuando algo pequeño se posa.</p>
+    <div class="fig" id="cam">
+      <canvas id="camc"></canvas><canvas id="lupa" width="224" height="224" hidden></canvas>
+      <div id="camMsg" hidden></div>
+      <div class="empty" id="camEmpty"><svg width="32" height="32"><use href="#i-cam"/></svg><b id="camEmptyT">Recorre paredes y techo</b><p id="camEmptyP">Marca motas oscuras que se quedan quietas sobre superficies claras y lisas.</p></div>
+    </div>
+    <button class="primary" id="bCam"><svg width="20" height="20"><use href="#i-play"/></svg><span>Empezar a buscar</span></button>
+    <div class="pair" id="camMore" hidden>
+      <button id="bTorch" aria-pressed="false" hidden><svg width="18" height="18"><use href="#i-torch"/></svg>Linterna</button>
+      <button id="bIgn"><svg width="18" height="18"><use href="#i-eyeoff"/></svg>Ignorar marcas</button>
+    </div>
+    <details><summary>Cómo usarlo<svg width="20" height="20"><use href="#i-chev"/></svg></summary><div><ul>
+      <li><b>Buscar:</b> apunta a paredes y techo claros, no a la cama ni a muebles. Con la linterna casi pegada a la pared, la sombra del mosquito resalta. Confirma en la lupa antes del golpe.</li>
+      <li><b>Vigilar:</b> apoya el celular mirando una pared clara junto a la cama, con una luz encendida. Vibra y guarda foto cuando algo pequeño se posa.</li>
+      <li>¿Manchas de la pared marcadas? Pulsa «Ignorar marcas».</li>
+    </ul></div></details>
   </section>
 
   <!-- REGISTRO -->
   <section class="view" id="v-log" aria-label="Registro">
-    <h2>Registro de esta noche</h2>
+    <div class="loghead"><h2>Esta noche</h2><span id="logCount"></span></div>
     <ol class="log" id="log"></ol>
-    <p class="note" id="logEmpty">Aún no hay detecciones. Los zumbidos y mosquitos posados aparecerán aquí con la hora.</p>
-    <div class="row"><button id="bClr">Borrar registro</button></div>
+    <div class="blank" id="logEmpty"><svg width="40" height="40"><use href="#i-log"/></svg><b>Sin detecciones todavía</b><p>Cada zumbido y cada mosquito posado se guarda aquí con la hora y, si es de la cámara, una foto.</p><button id="bGoOir"><svg width="18" height="18"><use href="#i-mic"/></svg>Empezar a escuchar</button></div>
+    <div id="clrBox" hidden>
+      <button id="bClr" class="danger">Borrar registro</button>
+      <div class="confirm" id="clrAsk" hidden><span>¿Borrar todas las detecciones? No se puede deshacer.</span><button id="bClrYes" class="danger">Sí, borrar</button><button id="bClrNo">Cancelar</button></div>
+    </div>
   </section>
 
   <!-- CONSEJOS -->
   <section class="view" id="v-tip" aria-label="Consejos">
     <h2>Dónde se esconden</h2>
     <ul class="tips">
-      <li>Tras picar, el mosquito descansa cerca: pared a 1–2 m de la cama, esquinas altas, detrás de cortinas, bajo muebles y en ropa oscura colgada.</li>
-      <li>Prefieren superficies oscuras y sombreadas. Una pared clara con luz rasante (linterna casi paralela a la pared) los hace resaltar por su sombra.</li>
-      <li>Truco de la lámpara: apaga todo, deja una sola luz junto a una pared blanca y espera 5–10 min en «Vigilar».</li>
-      <li>Para escuchar: silencio total, micrófono inferior del celular hacia delante. Un mosquito se oye a menos de ~1 m; sirve para confirmar que está en el cuarto y acercarse.</li>
-      <li>Las apps de «ultrasonido repelente» no funcionan: los estudios no muestran efecto. Esta app no repele, localiza.</li>
+      <li><svg width="22" height="22"><use href="#i-wall"/></svg><div><b>Cerca de donde picó</b>Pared a 1–2 m de la cama, esquinas altas, detrás de cortinas, bajo muebles y en ropa oscura colgada.</div></li>
+      <li><svg width="22" height="22"><use href="#i-torch"/></svg><div><b>Luz rasante</b>Prefieren lo oscuro y sombreado. Con la linterna casi paralela a una pared clara, su sombra los delata.</div></li>
+      <li><svg width="22" height="22"><use href="#i-lamp"/></svg><div><b>Truco de la lámpara</b>Apaga todo, deja una sola luz junto a una pared blanca y espera 5–10 min en «Vigilar».</div></li>
+      <li><svg width="22" height="22"><use href="#i-mic"/></svg><div><b>Para escuchar</b>Silencio total y el micrófono inferior por delante. Se oyen a menos de 1 m: sirve para confirmar que está en el cuarto y acercarte.</div></li>
+      <li><svg width="22" height="22"><use href="#i-x"/></svg><div><b>No uses «ultrasonido repelente»</b>Los estudios no muestran efecto. Esta app no repele: localiza.</div></li>
     </ul>
-    <details><summary>Cómo funciona</summary>
-      <p class="note">El oído busca un tono estable entre 250 y 1000 Hz (el batido de alas de la hembra, con su armónico al doble) que sobresalga del ruido medido al calibrar, y descarta voces y motores que tienen su tono base por debajo. La cámara compara cada píxel con su entorno (o, en Vigilar, con el fondo aprendido) y conserva sólo manchas grises u oscuras de 2–90 píxeles, sobre superficie lisa, que persisten varios cuadros. Con poca luz se detiene en vez de confundir el ruido de la cámara con mosquitos. Todo se procesa en el celular; nada se envía.</p>
-    </details>
+    <details><summary>Cómo funciona<svg width="20" height="20"><use href="#i-chev"/></svg></summary><div>
+      <p>El oído busca un tono estable entre 250 y 1000 Hz (el batido de alas de la hembra, con su armónico al doble) que sobresalga del ruido medido al calibrar, y descarta voces y motores que tienen su tono base por debajo.</p>
+      <p>La cámara compara cada píxel con su entorno (o, en Vigilar, con la escena aprendida) y conserva sólo manchas grises u oscuras de 2–90 píxeles, sobre superficie lisa, que persisten varios cuadros. Con poca luz se detiene en vez de confundir el ruido de la cámara con mosquitos.</p>
+      <p>Todo se procesa en el celular; no se envía audio ni video.</p>
+    </div></details>
   </section>
 </main>
-<nav role="tablist">
-  <button role="tab" aria-selected="true" data-v="oir">Escuchar</button>
-  <button role="tab" aria-selected="false" data-v="ver">Cámara</button>
-  <button role="tab" aria-selected="false" data-v="log">Registro <span id="nEv"></span></button>
-  <button role="tab" aria-selected="false" data-v="tip">Consejos</button>
+<nav role="tablist" aria-label="Secciones">
+  <button role="tab" aria-selected="true" data-v="oir"><span class="pill"><svg width="22" height="22"><use href="#i-mic"/></svg></span>Escuchar</button>
+  <button role="tab" aria-selected="false" data-v="ver"><span class="pill"><svg width="22" height="22"><use href="#i-cam"/></svg></span>Cámara</button>
+  <button role="tab" aria-selected="false" data-v="log"><span class="pill"><svg width="22" height="22"><use href="#i-log"/></svg><span class="badge" id="nEv" hidden></span></span>Registro</button>
+  <button role="tab" aria-selected="false" data-v="tip"><span class="pill"><svg width="22" height="22"><use href="#i-tip"/></svg></span>Consejos</button>
 </nav>
 <script>
 {
@@ -156,22 +292,38 @@ function renderLog() {
   const ol = $('#log'); ol.textContent = '';
   for (const e of events.slice().reverse()) {
     const li = document.createElement('li');
+    const land = e.type ? e.type === 'land' : !/^Zumbido/.test(e.txt);
+    const ic = document.createElement('span'); ic.className = 'ic' + (land ? ' land' : '');
+    ic.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#i-${land ? 'pin' : 'wave'}"/></svg>`;
+    const tx = document.createElement('div'); tx.className = 'tx';
     const t = document.createElement('time'); t.textContent = hhmm(e.t);
-    const s = document.createElement('span'); s.textContent = e.txt;
-    li.append(t, s);
-    if (e.img) { const im = new Image(); im.src = e.img; im.alt = 'Recorte de la detección'; li.append(im); }
+    tx.append(document.createTextNode(e.txt), t);
+    li.append(ic, tx);
+    if (e.img) { const im = new Image(); im.src = e.img; im.alt = 'Foto de la detección'; li.append(im); }
     ol.append(li);
   }
-  $('#logEmpty').style.display = events.length ? 'none' : '';
-  $('#nEv').textContent = events.length ? '(' + events.length + ')' : '';
+  const n = events.length;
+  $('#logEmpty').hidden = n > 0; $('#clrBox').hidden = n === 0; $('#clrAsk').hidden = true; $('#bClr').hidden = false;
+  $('#logCount').textContent = n ? n + (n > 1 ? ' detecciones' : ' detección') : '';
+  $('#nEv').hidden = !n; $('#nEv').textContent = n > 99 ? '99+' : n;
 }
-function addEvent(txt, img) {
-  events.push({ t: Date.now(), txt, img });
+function addEvent(txt, img, type) {
+  events.push({ t: Date.now(), txt, img, type });
   if (events.length > 60) events.shift();
   try { localStorage.setItem('cm-ev', JSON.stringify(events)); } catch (e) { try { localStorage.setItem('cm-ev', JSON.stringify(events.map(x => ({ t: x.t, txt: x.txt })))); } catch (e2) {} }
   renderLog();
 }
-$('#bClr').onclick = () => { events = []; try { localStorage.removeItem('cm-ev'); } catch (e) {} renderLog(); };
+$('#bClr').onclick = () => { $('#bClr').hidden = true; $('#clrAsk').hidden = false; $('#bClrNo').focus(); };
+$('#bClrNo').onclick = () => { $('#clrAsk').hidden = true; $('#bClr').hidden = false; $('#bClr').focus(); };
+$('#bClrYes').onclick = () => { events = []; try { localStorage.removeItem('cm-ev'); } catch (e) {} renderLog(); };
+$('#bGoOir').onclick = () => { document.querySelector('nav [data-v=oir]').click(); $('#bOir').click(); };
+const permMsg = (e, what) => e && e.name === 'NotAllowedError'
+  ? `Sin permiso para usar ${what}. Tócalo de nuevo y elige «Permitir»; si no aparece, actívalo en el candado de la barra de direcciones → Permisos.`
+  : e && e.name === 'NotFoundError' ? `Este dispositivo no tiene ${what} disponible.`
+  : `No se pudo abrir ${what}${e && e.message ? ': ' + e.message : ''}.`;
+const setBtn = (b, run, label) => { b.classList.toggle('stop', run); b.querySelector('use').setAttribute('href', run ? '#i-stop' : '#i-play'); b.querySelector('span').textContent = label; };
+const seg = (box, on) => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === on));
+try { if (!localStorage.getItem('cm-seen')) { $('#helpOir').open = true; localStorage.setItem('cm-seen', '1'); } } catch (e) {}
 renderLog();
 
 /* ============ OÍDO: detector acústico del batido de alas ============ */
@@ -197,8 +349,14 @@ function drawWfOverlay() {
   for (const y of [y0, y1]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
   c.setLineDash([]);
   c.font = `${13 * d}px Inter,system-ui,sans-serif`; c.fillStyle = '#b4a9c2';
-  for (const f of [200, 500, 1000, 2000]) { const y = fy(f, H); c.fillText(f + ' Hz', 8 * d, clamp(y - 4 * d, 14 * d, H - 4 * d)); }
-  c.fillStyle = '#ff8a8a'; c.fillText('zona del zumbido', W - 130 * d, y0 + 16 * d);
+  c.textBaseline = 'middle';
+  for (const f of [200, 500, 1000, 2000]) {
+    const y = clamp(fy(f, H), 12 * d, H - 12 * d), t = f >= 1000 ? f / 1000 + ' kHz' : f + ' Hz', w = c.measureText(t).width + 12 * d;
+    c.fillStyle = 'rgba(13,10,18,.78)'; c.fillRect(6 * d, y - 10 * d, w, 20 * d); c.fillStyle = '#b8aec6'; c.fillText(t, 12 * d, y);
+  }
+  const lab = 'banda del zumbido', lw = c.measureText(lab).width + 12 * d;
+  c.fillStyle = 'rgba(13,10,18,.78)'; c.fillRect(W - lw - 6 * d, y0 + 4 * d, lw, 20 * d); c.fillStyle = '#ff9a9a'; c.fillText(lab, W - lw, y0 + 14 * d);
+  c.textBaseline = 'alphabetic';
 }
 const heat = v => { // 0..1 -> color
   const s = [[13, 10, 18], [60, 40, 120], [169, 147, 255], [255, 69, 69], [255, 240, 225]];
@@ -229,7 +387,8 @@ function stopAudio() {
 function calibrate() {
   A.floor = new Float32Array(A.kTop + 1); A.calN = 0; A.calUntil = performance.now() + 3000;
   A.conf = 0; A.lvl = 0; A.fHist = [];
-  $('#ost').textContent = 'Midiendo el ruido de fondo… silencio 3 s'; $('#ost').className = 'st calm';
+  $('#ost').textContent = 'Midiendo el silencio…'; $('#ost').className = 'st'; $('#ofq').textContent = 'Quédate quieto 3 s';
+  $('#wfCal').hidden = false; $('#wfEmpty').hidden = true;
 }
 
 function audioLoop() {
@@ -239,10 +398,11 @@ function audioLoop() {
   an.getFloatFrequencyData(db);
   for (let k = 0; k <= kTop; k++) if (!(db[k] > -160)) db[k] = -160;
   if (performance.now() < A.calUntil) { // promedio del fondo
+    $('#calBar').style.width = (100 - (A.calUntil - performance.now()) / 30) + '%';
     A.calN++; for (let k = 0; k <= kTop; k++) floor[k] += (db[k] - floor[k]) / A.calN;
     return;
   }
-  if (A.calN && A.calUntil) { A.calUntil = 0; $('#ost').textContent = 'Escuchando…'; }
+  if (A.calN && A.calUntil) { A.calUntil = 0; $('#wfCal').hidden = true; }
   for (let k = 0; k <= kTop; k++) ex[k] = db[k] - floor[k] - 3;
   const k0 = Math.ceil(A.band[0] / bin), k1 = Math.floor(A.band[1] / bin);
   let kp = k0;
@@ -281,10 +441,11 @@ function audioLoop() {
   }
   // lectura
   $('#lvl').textContent = det || A.lvl > 2 ? Math.round(A.lvl) : '0';
+  $('#lvl').className = 'num' + (det ? ' hot' : A.lvl > 2 ? '' : ' idle');
   $('#lvlBar').style.width = A.lvl + '%';
   const st = $('#ost');
   if (det) { st.textContent = A.lvl > 60 ? '¡Muy cerca!' : A.lvl > 30 ? 'Zumbido: te acercas' : 'Zumbido detectado, lejos'; st.className = 'st hot'; $('#ofq').textContent = 'Zumbido: ' + Math.round(A.f0) + ' Hz · ' + (A.f0 > 650 ? 'posible Aedes' : A.f0 < 420 ? 'posible Culex' : 'mosquito hembra'); }
-  else { st.textContent = 'Escuchando… sin zumbido'; st.className = 'st calm'; }
+  else { st.textContent = 'Escuchando…'; st.className = 'st'; $('#ofq').textContent = 'Sin zumbido por ahora'; }
   const now = performance.now();
   if (det && now - (A.lastVib || 0) > 1600 - A.lvl * 12) { buzz(40); A.lastVib = now; }
   if (det && !A.wasDet && now - A.lastEv > 8000) { addEvent('Zumbido de ' + Math.round(f0) + ' Hz'); A.lastEv = now; }
@@ -305,14 +466,22 @@ function audioLoop() {
 }
 
 $('#bOir').onclick = async () => {
-  if (A.run) { stopAudio(); keepAwake(false); $('#bOir').textContent = 'Escuchar'; $('#bCal').disabled = $('#bSweep').disabled = true; $('#ost').textContent = 'En pausa'; return; }
+  const b = $('#bOir');
+  if (A.run) {
+    if (A.sweep) finishSweep();
+    stopAudio(); keepAwake(false); setBtn(b, false, 'Escuchar'); $('#oirMore').hidden = true; $('#sweepBox').hidden = true;
+    $('#wfCal').hidden = true; A.lvl = 0; $('#lvl').textContent = '0'; $('#lvl').className = 'num idle'; $('#lvlBar').style.width = '0';
+    $('#ost').textContent = 'En pausa'; $('#ost').className = 'st'; $('#ofq').textContent = 'Pulsa «Escuchar» para seguir'; return;
+  }
+  b.disabled = true; b.querySelector('span').textContent = 'Pidiendo permiso…';
   try {
     await startAudio(); keepAwake(true);
-    $('#bOir').textContent = 'Detener'; $('#bCal').disabled = $('#bSweep').disabled = false;
-  } catch (e) { $('#ost').textContent = 'No hay acceso al micrófono: ' + e.message; }
+    setBtn(b, true, 'Detener'); $('#oirMore').hidden = false;
+  } catch (e) { setBtn(b, false, 'Escuchar'); $('#ost').textContent = 'Micrófono no disponible'; $('#ost').className = 'st hot'; $('#ofq').textContent = permMsg(e, 'el micrófono'); }
+  b.disabled = false;
 };
 $('#bCal').onclick = calibrate;
-$('#sBand').onchange = e => { A.band = e.target.value.split(',').map(Number); A.fHist = []; drawWfOverlay(); };
+$('#segBand').onclick = e => { const b = e.target.closest('button'); if (!b) return; seg($('#segBand'), b); A.band = b.dataset.band.split(',').map(Number); A.fHist = []; drawWfOverlay(); };
 
 /* ---- barrido 360° con la brújula ---- */
 const onOri = e => { const h = e.webkitCompassHeading ?? (e.alpha != null ? 360 - e.alpha : null); if (h != null) A.heading = h; };
@@ -322,14 +491,14 @@ $('#bSweep').onclick = async () => {
   A.heading = null;
   window.addEventListener('deviceorientationabsolute', onOri); window.addEventListener('deviceorientation', onOri);
   A.sweep = { bins: Array(36).fill(null), seen: new Set() };
-  $('#polar').style.display = 'block'; $('#bSweep').textContent = 'Terminar barrido';
+  $('#sweepBox').hidden = false; $('#bSweep').querySelector('span').textContent = 'Terminar barrido';
   $('#sweepTxt').textContent = 'Gira despacio una vuelta completa (unos 20 s) con el celular pegado al pecho.';
   drawPolar();
   setTimeout(() => { if (A.sweep && A.heading == null) $('#sweepTxt').textContent = 'Este dispositivo no da la orientación (brújula). Usa el número: camina hacia donde sube.'; }, 2500);
 };
 function finishSweep() {
   window.removeEventListener('deviceorientationabsolute', onOri); window.removeEventListener('deviceorientation', onOri);
-  const s = A.sweep; A.sweep = null; $('#bSweep').textContent = 'Barrido 360°';
+  const s = A.sweep; A.sweep = null; $('#bSweep').querySelector('span').textContent = 'Barrido 360°';
   const vals = s.bins.map((v, i) => [v, i]).filter(x => x[0] != null);
   if (vals.length < 12) { $('#sweepTxt').textContent = 'Barrido incompleto: gira una vuelta entera.'; return; }
   vals.sort((a, b) => b[0] - a[0]);
@@ -359,7 +528,7 @@ function drawPolar(done) {
 }
 
 /* ============ OJO: buscar / vigilar con la cámara ============ */
-const V = { run: false, mode: null, tracks: [], nextId: 1, bg: null, warm: 0, torch: false };
+const V = { run: false, mode: null, sel: 'buscar', tracks: [], nextId: 1, bg: null, warm: 0, torch: false };
 const camc = $('#camc'), lupa = $('#lupa');
 const proc = document.createElement('canvas'), pctx = proc.getContext('2d', { willReadFrequently: true });
 const video = document.createElement('video'); video.playsInline = true; video.muted = true;
@@ -370,23 +539,26 @@ async function startCam(mode) {
   video.srcObject = V.stream; await video.play();
   V.track = V.stream.getVideoTracks()[0];
   const caps = (V.track.getCapabilities && V.track.getCapabilities()) || {};
-  $('#bTorch').disabled = !caps.torch;
+  $('#bTorch').hidden = !caps.torch; V.torch = false; $('#bTorch').setAttribute('aria-pressed', 'false');
   Object.assign(V, { mode, run: true, ignore: [] });
   initBuf();
-  $('#bIgn').disabled = false;
-  $('#bVer').textContent = mode === 'buscar' ? 'Detener' : 'Buscar en paredes';
-  $('#bVig').textContent = mode === 'vigilar' ? 'Detener' : 'Vigilar (celular fijo)';
+  $('#camMore').hidden = false; $('#camEmpty').hidden = true; $('#camMsg').hidden = false;
+  setBtn($('#bCam'), true, 'Detener');
   msg(mode === 'buscar' ? 'Recorre la pared despacio. Marca roja estable = candidato.' : 'Aprendiendo la escena… no muevas el celular.');
   keepAwake(true);
   camTick();
 }
 function stopCam() {
   V.run = false; if (V.stream) V.stream.getTracks().forEach(t => t.stop());
-  V.stream = null; lupa.style.display = 'none';
-  $('#bVer').textContent = 'Buscar en paredes'; $('#bVig').textContent = 'Vigilar (celular fijo)';
-  $('#bTorch').disabled = $('#bIgn').disabled = true; keepAwake(false);
+  V.stream = null; lupa.hidden = true; $('#camMsg').hidden = true; $('#camEmpty').hidden = false; $('#camMore').hidden = true;
+  setBtn($('#bCam'), false, camLabel()); keepAwake(false);
 }
 const msg = t => { $('#camMsg').textContent = t; };
+const camLabel = () => V.sel === 'vigilar' ? 'Empezar a vigilar' : 'Empezar a buscar';
+function camEmptyText() {
+  $('#camEmptyT').textContent = V.sel === 'vigilar' ? 'Deja el celular apoyado' : 'Recorre paredes y techo';
+  $('#camEmptyP').textContent = V.sel === 'vigilar' ? 'Apunta a una pared clara junto a la cama, con luz. Te avisa cuando algo pequeño se posa.' : 'Marca motas oscuras que se quedan quietas sobre superficies claras y lisas.';
+}
 function initBuf() { // 320 px de ancho; se rehace si el celular gira
   V.W = 320; V.H = Math.round(320 * video.videoHeight / video.videoWidth) || 180;
   proc.width = V.W; proc.height = V.H;
@@ -507,18 +679,29 @@ function drawCam(conf) {
   for (const t of conf) { c.beginPath(); c.arc(ox + t.x * k * s, oy + t.y * k * s, 18 * dpr * pulse, 0, 7); c.stroke(); }
   const best = conf[0];
   if (best) {
-    lupa.style.display = 'block'; const lc = lupa.getContext('2d'), z = 90;
+    lupa.hidden = false; const lc = lupa.getContext('2d'), z = 90;
     lc.drawImage(video, best.x * k - z / 2, best.y * k - z / 2, z, z, 0, 0, lupa.width, lupa.height);
-  } else lupa.style.display = 'none';
+  } else lupa.hidden = true;
 }
-$('#bVer').onclick = () => (V.run && V.mode === 'buscar') ? stopCam() : startCam('buscar').catch(e => msg('No hay acceso a la cámara: ' + e.message));
-$('#bVig').onclick = () => (V.run && V.mode === 'vigilar') ? stopCam() : startCam('vigilar').catch(e => msg('No hay acceso a la cámara: ' + e.message));
-$('#bTorch').onclick = async () => { try { V.torch = !V.torch; await V.track.applyConstraints({ advanced: [{ torch: V.torch }] }); V.bg = null; V.warm = 0; } catch (e) { msg('Esta cámara no permite controlar la linterna.'); } };
+$('#bCam').onclick = async () => {
+  const b = $('#bCam');
+  if (V.run) { stopCam(); return; }
+  b.disabled = true; b.querySelector('span').textContent = 'Pidiendo permiso…';
+  try { await startCam(V.sel); }
+  catch (e) { stopCam(); $('#camEmptyT').textContent = 'Cámara no disponible'; $('#camEmptyP').textContent = permMsg(e, 'la cámara'); }
+  b.disabled = false;
+};
+$('#segMode').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.mode === V.sel) return;
+  seg($('#segMode'), b); V.sel = b.dataset.mode; camEmptyText();
+  if (V.run) startCam(V.sel).catch(err => { stopCam(); $('#camEmptyP').textContent = permMsg(err, 'la cámara'); }); else setBtn($('#bCam'), false, camLabel());
+};
+$('#bTorch').onclick = async () => { try { V.torch = !V.torch; await V.track.applyConstraints({ advanced: [{ torch: V.torch }] }); $('#bTorch').setAttribute('aria-pressed', String(V.torch)); V.bg = null; V.warm = 0; } catch (e) { V.torch = false; msg('Esta cámara no permite controlar la linterna.'); } };
 $('#bIgn').onclick = () => { V.ignore.push(...V.tracks.map(t => ({ x: t.x, y: t.y }))); V.tracks = []; msg('Marcas actuales ignoradas.'); };
 
 addEventListener('resize', sizeWf);
 sizeWf();
-if (!navigator.mediaDevices) { $('#ost').textContent = 'Abre la app desde https:// para usar micrófono y cámara.'; }
+if (!navigator.mediaDevices) { $('#ost').textContent = 'Abre la app desde https://'; $('#ofq').textContent = 'El navegador sólo permite micrófono y cámara en páginas seguras.'; }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__cm = { A, V };
 }
